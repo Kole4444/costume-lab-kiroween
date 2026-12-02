@@ -1,0 +1,13 @@
+{
+  "name": "run-tests",
+  "description": "On save of index.html, remind to re-test generation and checklist",
+  "version": "1",
+  "when": {
+    "type": "fileSaved",
+    "patterns": ["index.html"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "index.html was saved. Check: (1) form still has labelled controls, (2) COSTUMES array is valid, (3) generate() returns 3 cards for a sample input, (4) localStorage keys unchanged. Report any issue before finishing."
+  }
+}

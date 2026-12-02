@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.log
+
+# Local recording files
+costume-lab-*.mp4
+demo-draft.mp4
+recording-work/
+recording-workflow.py

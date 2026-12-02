@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costume Lab — Kiroween</title>
+<style>
+  :root { --orange:#ff9a3d; --plum:#2b1332; --card:#1c0f22; --ink:#f5e9ff; --muted:#c9a8d9; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:ui-rounded, system-ui, sans-serif; color:var(--ink);
+    background: radial-gradient(circle at 80% 20%, #4a2054 0, #2b1332 45%, #120818 100%); min-height:100vh; }
+  .wrap { max-width:1080px; margin:0 auto; padding:28px 18px 60px; display:grid; grid-template-columns:340px 1fr; gap:24px; }
+  @media (max-width:860px){ .wrap{ grid-template-columns:1fr; } }
+  h1 { font-size:2rem; margin:0 0 6px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid #4a2054; border-radius:16px; padding:18px; margin-bottom:16px; }
+  label { display:block; margin:14px 0 6px; font-weight:700; }
+  select, input[type=range], button { width:100%; }
+  select { padding:10px; border-radius:10px; border:1px solid #6b3a7a; background:#2b1332; color:var(--ink); }
+  .row { display:flex; align-items:center; gap:10px; }
+  .pill { background:#3a1a44; border-radius:999px; padding:4px 10px; font-size:.85rem; }
+  .checks { display:grid; gap:6px; margin-top:6px; }
+  .checks label { display:flex; gap:8px; align-items:center; font-weight:500; margin:0; }
+  button { background:var(--orange); color:#1c0f22; border:0; border-radius:12px; padding:12px; font-weight:800; cursor:pointer; margin-top:16px; }
+  button.secondary { background:#6b3a7a; color:var(--ink); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--orange); outline-offset:2px; }
+  .suggest { background:linear-gradient(180deg,#2a1533,#1c0f22); }
+  .suggest h3 { margin:0 0 4px; }
+  .tagline { color:var(--muted); margin:0 0 10px; }
+  .meta { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  ol { margin:8px 0 0 18px; padding:0; }
+  .actions { display:flex; gap:10px; }
+  .actions button { margin:0; }
+  .fav { color:var(--orange); }
+  footer { color:var(--muted); font-size:.9rem; text-align:center; padding:10px; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  #results:focus, #resultsTitle:focus { outline:none; }
+  .field-error { color:#ffb3c1; font-weight:600; margin:6px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>🎃 Costume Lab</h1>
+    <p class="sub">Kiroween · Costume Contest — tell us your vibe, get three buildable ideas.</p>
+    <form id="form" class="card">
+      <label for="occasion">Occasion</label>
+      <select id="occasion" required aria-describedby="occasionError">
+        <option value="party">Party</option>
+        <option value="trick-or-treat">Trick or treat</option>
+        <option value="work">Work / campus</option>
+      </select>
+      <p id="occasionError" class="sr-only" role="alert"></p>
+      <label for="scary" id="scary-label">Scariness: <span id="scaryLabel">Creepy (3)</span></label>
+      <input type="range" id="scary" name="scary" min="1" max="5" step="1" value="3" aria-describedby="scaryHint">
+      <p class="sr-only" id="scaryHint">1 is friendly, 5 is nightmare. The current value is announced as you move the slider.</p>
+      <label for="budget">Budget</label>
+      <select id="budget">
+        <option value="low">Low (under 20 €)</option>
+        <option value="medium">Medium (20–50 €)</option>
+        <option value="high">High (50 €+)</option>
+      </select>
+      <label for="group">Group</label>
+      <select id="group">
+        <option value="solo">Solo</option>
+        <option value="pair">Pair</option>
+        <option value="group">Group</option>
+      </select>
+      <fieldset style="border:0;padding:0;margin:14px 0 0">
+        <legend><strong>Materials you already have</strong></legend>
+        <div class="checks" id="materials">
+          <label><input type="checkbox" value="fabric"> fabric / old clothes</label>
+          <label><input type="checkbox" value="cardboard"> cardboard</label>
+          <label><input type="checkbox" value="makeup"> makeup</label>
+          <label><input type="checkbox" value="glow"> glow sticks / LED</label>
+          <label><input type="checkbox" value="print"> printer</label>
+        </div>
+      </fieldset>
+      <button type="submit">Generate 3 costumes</button>
+      <button type="button" class="secondary" id="showFavs">Show saved favourites (<span id="favCount">0</span>)</button>
+    </form>
+  </div>
+  <div id="results" tabindex="-1" role="region" aria-label="Costume suggestions" aria-busy="false">
+    <h2 id="resultsTitle" class="sr-only" tabindex="-1">Your three ideas will appear here.</h2>
+    <div class="card"><strong>Your three ideas will appear here.</strong><p class="sub">Pick an occasion and press Generate. Everything runs offline in this page.</p></div>
+  </div>
+</div>
+<p id="live" class="sr-only" role="status" aria-live="polite"></p>
+<footer>Built with Kiro · Kiroween 2026 · Costume Contest · No data leaves your browser.</footer>
+
+<script>
+const COSTUMES = [
+  {id:"ghost-sheet", name:"Friendly Ghost", tagline:"Classic sheet ghost, kinder edition.", occasions:["trick-or-treat","party"], scary:2, budget:"low", group:"solo", needs:["fabric"], difficulty:"Easy", timeMins:20, steps:["Cut eye holes in a white bedsheet","Add black felt mouth","Tape cardboard chain to hold the hem"]},
+  {id:"scarecrow", name:"Scarecrow", tagline:"Cozy field guardian with straw hands.", occasions:["party","trick-or-treat"], scary:2, budget:"low", group:"solo", needs:["fabric"], difficulty:"Easy", timeMins:45, steps:["Wear flannel + jeans","Stitch burlap patches","Make straw hands from raffia"]},
+  {id:"robot", name:"Cardboard Robot", tagline:"Shiny, beepy, 100% recyclable.", occasions:["party","work"], scary:1, budget:"low", group:"solo", needs:["cardboard","glow"], difficulty:"Medium", timeMins:60, steps:["Wrap torso box in foil","Add bottle-cap buttons","Attach LED strip arms"]},
+  {id:"vampire", name:"Midnight Vampire", tagline:"Velvet collar, instant drama.", occasions:["party"], scary:3, budget:"medium", group:"solo", needs:["makeup"], difficulty:"Medium", timeMins:50, steps:["Black shirt + red bowtie","Face-paint pale + fangs","Make cardboard medallion"]},
+  {id:"witch", name:"Campus Witch", tagline:"Practical hat, ready for night walks.", occasions:["party","work"], scary:3, budget:"medium", group:"solo", needs:["fabric"], difficulty:"Medium", timeMins:40, steps:["Shape felt hat","Add purple scarf + potion bottle","Print spell cards"]},
+  {id:"mummy", name:"Toilet-Paper Mummy", tagline:"Wrap yourself, leave no mess (almost).", occasions:["party","trick-or-treat"], scary:3, budget:"low", group:"solo", needs:[], difficulty:"Easy", timeMins:25, steps:["Wear white base layer","Wrap paper strips","Smudge edges with makeup"]},
+  {id:"werewolf", name:"Werewolf Bite", tagline:"Normal hoodie, terrifying reveal.", occasions:["party"], scary:4, budget:"medium", group:"solo", needs:["makeup","glow"], difficulty:"Hard", timeMins:70, steps:["Rip flannel hem for claws","Paint bite + shake","Add LED moon pendant"]},
+  {id:"ghostbusters", name:"Ghostbuster Duo", tagline:"Two backpacks, one very spooked ghost.", occasions:["party"], scary:2, budget:"medium", group:"pair", needs:["cardboard","glow"], difficulty:"Medium", timeMins:80, steps:["Build cardboard proton packs","Add glow-tube hoses","Print name badges"]},
+  {id:"skeleton", name:"Dancing Skeleton", tagline:"Glow-in-the-dark bones, party-proof.", occasions:["party","work"], scary:4, budget:"medium", group:"solo", needs:["glow","print"], difficulty:"Medium", timeMins:55, steps:["Tape printed bone shapes","Add glow dots","Wear black base"]},
+  {id:"pumpkin", name:"Pumpkin Trio", tagline:"Three heads, one shared stem.", occasions:["trick-or-treat","party"], scary:2, budget:"low", group:"group", needs:["fabric","glow"], difficulty:"Easy", timeMins:35, steps:["Wear orange tops","Paint triangle faces","Add curly stem hats"]},
+  {id:"zombie", name:"Neon Zombie", tagline:"Glow paint + very serious walk.", occasions:["party","work"], scary:5, budget:"medium", group:"solo", needs:["makeup","glow"], difficulty:"Hard", timeMins:65, steps:["Tear old hoodie","Paint neon wounds","Practice slow walk"]},
+  {id:"alien", name:"Tiny Alien Crew", tagline:"Green face paint, big mystery.", occasions:["work","party"], scary:1, budget:"low", group:"group", needs:["makeup"], difficulty:"Easy", timeMins:30, steps:["Green face paint + black eyes","Silver oversized shirts","Make antenna headbands"]}
+];
+const SCARY_LABELS = {1:"Friendly (1)",2:"Mild (2)",3:"Creepy (3)",4:"Haunted (4)",5:"Nightmare (5)"};
+const form = document.getElementById("form");
+const results = document.getElementById("results");
+const resultsTitle = document.getElementById("resultsTitle");
+const liveRegion = document.getElementById("live");
+const favCount = document.getElementById("favCount");
+let favs = new Set(JSON.parse(localStorage.getItem("costumeLabFavourites") || "[]"));
+
+function announce(msg){
+  liveRegion.textContent = "";
+  // small delay so consecutive messages with identical text are still announced
+  setTimeout(()=>{ liveRegion.textContent = msg; }, 30);
+}
+
+function updateLabels(){
+  const scaryInput = document.getElementById("scary");
+  scaryInput.setAttribute("aria-valuetext", SCARY_LABELS[scaryInput.value]);
+  document.getElementById("scaryLabel").textContent = SCARY_LABELS[scaryInput.value];
+  favCount.textContent = favs.size;
+  document.getElementById("showFavs").setAttribute("aria-label", "Show saved favourites (" + favs.size + " saved)");
+}
+document.getElementById("scary").addEventListener("input", updateLabels);
+
+function generate(){
+  const occasion = document.getElementById("occasion").value;
+  const scary = Number(document.getElementById("scary").value);
+  const budget = document.getElementById("budget").value;
+  const group = document.getElementById("group").value;
+  const mats = [...document.querySelectorAll("#materials input:checked")].map(i=>i.value);
+  const scored = COSTUMES.map(c=>{
+    let s=0;
+    if(c.occasions.includes(occasion)) s+=3;
+    if(c.budget===budget) s+=3;
+    if(c.group===group) s+=3;
+    s+= Math.max(0, 5-Math.abs(c.scary-scary));
+    s+= c.needs.filter(n=>mats.includes(n)).length;
+    return {c,s};
+  }).sort((a,b)=>b.s-a.s).slice(0,3);
+  return scored.map(x=>x.c);
+}
+
+function cardHtml(c){
+  const fav = favs.has(c.id);
+  const needs = c.needs.length ? c.needs.join(", ") : "none needed";
+  return `<div class="card suggest">
+    <h3>${c.name} ${fav?'<span class="fav" aria-hidden="true">★</span>':''}${fav?'<span class="sr-only">(saved to favourites)</span>':''}</h3>
+    <p class="tagline">${c.tagline}</p>
+    <div class="meta"><span class="pill">Spooky ${c.scary}/5</span><span class="pill">${c.difficulty}</span><span class="pill">${c.timeMins} min</span><span class="pill">${c.budget}</span><span class="pill">needs: ${needs}</span></div>
+    <ol>${c.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+    <div class="actions"><button type="button" data-fav="${c.id}" aria-pressed="${fav}">${fav?"Saved ★":"Save"}</button><button type="button" class="secondary" data-list="${c.id}">Checklist ⬇</button></div>
+  </div>`;
+}
+
+function saveFavs(){ localStorage.setItem("costumeLabFavourites", JSON.stringify([...favs])); updateLabels(); }
+function downloadChecklist(id){
+  const c = COSTUMES.find(x=>x.id===id);
+  if(!c){
+    // No costume selected / unknown id: report gracefully instead of throwing
+    announce("No costume selected for the checklist. Generate or show costumes first, then press Checklist on a card.");
+    const errCard = document.createElement("div");
+    errCard.className = "card";
+    errCard.setAttribute("role", "note");
+    errCard.innerHTML = "<strong>No costume selected.</strong><p class=\"sub\">Pick a costume from the results and press its Checklist button.</p>";
+    const firstNote = results.querySelector('[role="note"]');
+    if(firstNote) firstNote.remove();
+    results.prepend(errCard);
+    return;
+  }
+  try {
+    const text = `Costume checklist: ${c.name}\n${c.tagline}\n\nMaterials: ${c.needs.join(", ")||"none"}\nTime: ~${c.timeMins} min · Difficulty: ${c.difficulty} · Spooky: ${c.scary}/5\n\nSteps:\n${c.steps.map((s,i)=>`${i+1}. ${s}`).join("\n")}\n\nBuilt with Kiro · Kiroween Costume Lab\n`;
+    const blob = new Blob([text], {type:"text/plain"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = c.id + "-checklist.txt"; a.click();
+    URL.revokeObjectURL(a.href);
+    announce("Checklist for " + c.name + " downloaded.");
+  } catch(err){
+    announce("Could not download the checklist: " + err.message);
+  }
+}
+
+form.addEventListener("submit", e=>{
+  e.preventDefault();
+  const occasionSel = document.getElementById("occasion");
+  const occasionErr = document.getElementById("occasionError");
+  if(!occasionSel.value){
+    occasionErr.textContent = "Please choose an occasion before generating.";
+    occasionSel.setAttribute("aria-invalid", "true");
+    occasionSel.focus();
+    announce("Form error: please choose an occasion.");
+    return;
+  }
+  occasionErr.textContent = "";
+  occasionSel.removeAttribute("aria-invalid");
+  results.setAttribute("aria-busy", "true");
+  const list = generate();
+  const occasionTxt = occasionSel.options[occasionSel.selectedIndex].text;
+  resultsTitle.textContent = list.length + " costume idea" + (list.length===1?"":"s") + " for " + occasionTxt + ", scariness " + document.getElementById("scary").value + " of 5";
+  results.innerHTML = "";
+  results.appendChild(resultsTitle);
+  results.insertAdjacentHTML("beforeend", list.map(cardHtml).join(""));
+  results.setAttribute("aria-busy", "false");
+  resultsTitle.focus();
+  announce("Generated " + list.length + " costume ideas. " + (list.length ? "First idea: " + list[0].name + "." : "No ideas matched."));
+});
+results.addEventListener("click", e=>{
+  const bFav = e.target.closest("[data-fav]"); const bList = e.target.closest("[data-list]");
+  if(bFav){
+    const id=bFav.dataset.fav; const wasFav = favs.has(id);
+    wasFav?favs.delete(id):favs.add(id); saveFavs();
+    const costume = COSTUMES.find(x=>x.id===id);
+    const name = costume ? costume.name : id;
+    // refresh the card so the star and button label stay in sync, keeping focus on the Save button
+    const card = bFav.closest(".card");
+    if(card && costume){
+      card.outerHTML = cardHtml(costume);
+      const newBtn = results.querySelector('[data-fav="'+id+'"]');
+      if(newBtn) newBtn.focus();
+    }
+    announce(wasFav ? name + " removed from favourites." : name + " saved to favourites.");
+  }
+  if(bList) downloadChecklist(bList.dataset.list);
+});
+document.getElementById("showFavs").addEventListener("click", ()=>{
+  const favList = COSTUMES.filter(c=>favs.has(c.id));
+  resultsTitle.textContent = favList.length ? favList.length + " saved favourite" + (favList.length===1?"":"s") : "No favourites yet";
+  results.innerHTML = "";
+  results.appendChild(resultsTitle);
+  results.insertAdjacentHTML("beforeend", favList.length
+    ? `<div class="card"><strong>${favList.length} saved favourite(s)</strong></div>` + favList.map(cardHtml).join("")
+    : `<div class="card" role="note"><strong>No favourites yet.</strong><p class="sub">Save a costume first — press Save on any idea card. Then your favourites stay in this browser, even after reload.</p></div>`);
+  resultsTitle.focus();
+  announce(favList.length ? favList.length + " saved favourites shown." : "No favourites saved yet.");
+});
+updateLabels();
+resultsTitle.textContent = "Your three ideas will appear here. Fill the form and press Generate.";
+</script>
+</body>
+</html>
