@@ -1,243 +1,509 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Costume Lab — Kiroween</title>
+<meta name="theme-color" content="#e9e7e1">
+<title>Costume Lab</title>
 <style>
-  :root { --orange:#ff9a3d; --plum:#2b1332; --card:#1c0f22; --ink:#f5e9ff; --muted:#c9a8d9; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:ui-rounded, system-ui, sans-serif; color:var(--ink);
-    background: radial-gradient(circle at 80% 20%, #4a2054 0, #2b1332 45%, #120818 100%); min-height:100vh; }
-  .wrap { max-width:1080px; margin:0 auto; padding:28px 18px 60px; display:grid; grid-template-columns:340px 1fr; gap:24px; }
-  @media (max-width:860px){ .wrap{ grid-template-columns:1fr; } }
-  h1 { font-size:2rem; margin:0 0 6px; }
-  .sub { color:var(--muted); margin:0 0 20px; }
-  .card { background:var(--card); border:1px solid #4a2054; border-radius:16px; padding:18px; margin-bottom:16px; }
-  label { display:block; margin:14px 0 6px; font-weight:700; }
-  select, input[type=range], button { width:100%; }
-  select { padding:10px; border-radius:10px; border:1px solid #6b3a7a; background:#2b1332; color:var(--ink); }
-  .row { display:flex; align-items:center; gap:10px; }
-  .pill { background:#3a1a44; border-radius:999px; padding:4px 10px; font-size:.85rem; }
-  .checks { display:grid; gap:6px; margin-top:6px; }
-  .checks label { display:flex; gap:8px; align-items:center; font-weight:500; margin:0; }
-  button { background:var(--orange); color:#1c0f22; border:0; border-radius:12px; padding:12px; font-weight:800; cursor:pointer; margin-top:16px; }
-  button.secondary { background:#6b3a7a; color:var(--ink); }
-  button:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--orange); outline-offset:2px; }
-  .suggest { background:linear-gradient(180deg,#2a1533,#1c0f22); }
-  .suggest h3 { margin:0 0 4px; }
-  .tagline { color:var(--muted); margin:0 0 10px; }
-  .meta { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
-  ol { margin:8px 0 0 18px; padding:0; }
-  .actions { display:flex; gap:10px; }
-  .actions button { margin:0; }
-  .fav { color:var(--orange); }
-  footer { color:var(--muted); font-size:.9rem; text-align:center; padding:10px; }
-  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-  #results:focus, #resultsTitle:focus { outline:none; }
-  .field-error { color:#ffb3c1; font-weight:600; margin:6px 0 0; }
+:root{color-scheme:light;--bg:#f6f6fa;--surface:#fff;--text:#20212b;--muted:#56596d;--quiet:#666a80;--line:#dfe0ea;--accent:#4036c7;--accent-bright:#5549ed;--blue-wash:#e6e4ff;--focus:#473bff;--side-width:244px;--bar:62px;--gutter:20px;--ease:cubic-bezier(.15,.68,.25,1);--quick:230ms;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif;color:var(--text);background:var(--bg);font-size:14px;line-height:1.4}
+*,*::before,*::after{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}button,select,a,label,summary{-webkit-tap-highlight-color:transparent}a{color:inherit}h1,h2,h3,p{margin:0}button{color:inherit}svg{flex-shrink:0;vertical-align:middle}button,select,summary, a,.material{outline-offset:3px}:focus-visible{outline:2px solid var(--focus)}#resultsTitle:focus-visible{outline-offset:5px}#resultsTitle:focus:not(:focus-visible){outline:none}[hidden]{display:none!important}.sr-only,.skip:not(:focus){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.skip:focus{position:fixed;z-index:50;top:10px;left:10px;padding:10px 16px;background:white;border-radius:8px;color:var(--accent)}
+.window{position:relative;height:100svh;min-height:360px;display:grid;grid-template-columns:var(--side-width) minmax(0,1fr);isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 4% 0%,#d8d7f2 0%,transparent 53%),linear-gradient(145deg,#edebf7,#f3f4f9 42%,#f7f7fa);}
+.titlebar{position:absolute;inset:0 0 auto;height:var(--bar);display:grid;grid-template-columns:var(--side-width) minmax(0,1fr);z-index:5;pointer-events:none;background:linear-gradient(90deg,rgba(240,238,250,.85),rgba(248,248,252,.84));border-bottom:1px solid rgba(45,45,73,.12);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)}
+.brand{height:100%;min-width:0;display:flex;align-items:center;gap:10px;padding:0 var(--gutter);pointer-events:auto}.brand-icon{width:31px;height:31px;display:grid;place-items:center;border:1px solid #6557f2;border-radius:9px;color:white;background:linear-gradient(150deg,#7970ff,#4132bf);box-shadow:inset 0 1px 1px #ffffff60,0 2px 5px #36239331}.brand-icon svg{width:19px;height:19px}.brand b{display:block;font-weight:680;font-size:13.5px;line-height:1.2;letter-spacing:-.025em;white-space:nowrap}.brand small{display:block;color:var(--muted);font-size:10.5px;line-height:1.25;margin-top:3px;white-space:nowrap}
+.tools{min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 var(--gutter);pointer-events:none}.tools>*{pointer-events:auto}.tools-right{display:flex;gap:8px}.segmented{padding:3px;display:flex;gap:2px;align-items:center;border-radius:9px;background:rgba(51,49,86,.075);box-shadow:inset 0 1px 2px #28244613}.tool,.nav-button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:620;white-space:nowrap;border-radius:6px;color:#4e5065;min-height:30px;padding:0 11px;transition:background-color var(--quick) var(--ease),color var(--quick) var(--ease),box-shadow var(--quick) var(--ease)}.nav-button[aria-pressed=true]{background:#fff;color:#29283a;box-shadow:0 1px 4px #211f5120}.nav-button:hover:not([aria-pressed=true]),.tool:hover{background:#ffffff8f;color:#272639}.tool{height:34px;width:36px;padding:0;border:1px solid #d9dae6;background:#ffffff70;border-radius:8px}.tool svg,.nav-button svg{width:15px;height:15px}.count{font-variant-numeric:tabular-nums;font-size:10px;min-width:14px;font-weight:700;color:#534bb0;background:#eeeafd;display:grid;place-items:center;border-radius:4px;padding:0 3px}
+.side,.workspace{height:100%;min-width:0;overflow:auto;overscroll-behavior-y:contain;scroll-padding-top:calc(var(--bar) + 12px);scrollbar-width:thin;scrollbar-color:#afb0c6 transparent;padding-top:var(--bar)}.side{display:flex;flex-direction:column;border-right:1px solid #31295717;background:linear-gradient(145deg,#eeedfa76,#f3f1fa98);backdrop-filter:blur(15px) saturate(130%);-webkit-backdrop-filter:blur(15px) saturate(130%)}.workspace{background:transparent}.side-inner{display:flex;flex-direction:column;flex:1 0 auto;gap:20px;padding:20px var(--gutter)}.side-intro{display:flex;justify-content:space-between;align-items:center;gap:8px}.side-intro h2{font-size:13px;letter-spacing:-.015em;font-weight:700}.quiet{font-size:11.5px;font-weight:650;color:var(--accent);border:0;border-radius:5px;min-height:28px;padding:2px 5px;background:transparent;transition:background-color var(--quick) var(--ease)}.quiet:hover{background:#4036c710}.field{display:grid;gap:8px}.field label,legend{font-weight:640;font-size:12px}.field select{width:100%;min-width:0;min-height:33px;padding:0 23px 0 9px;color:#29293d;background:#ffffffc7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.8 3 3 3-3' fill='none' stroke='%235e5c72' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 7px center no-repeat;appearance:none;border:1px solid #d5d6e5;border-radius:7px;box-shadow:0 1px 1px #332e4b08}.field select:hover{background-color:white}.range-label,.range-scale{display:flex;justify-content:space-between;align-items:center;gap:6px}.range-label span,.range-scale,.optional{color:var(--muted);font-size:10.5px;font-weight:480}input[type=range]{margin:0;width:100%;height:16px;accent-color:var(--accent);touch-action:pan-y;cursor:pointer}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.two select{font-size:12px}fieldset{border:0;padding:0;margin:0;min-width:0}legend{display:flex;gap:7px;align-items:baseline;padding:0;margin-bottom:8px}.materials{display:grid;gap:8px}.material{display:flex;align-items:center;gap:8px;min-height:20px;font-size:12px;cursor:pointer}.material input{margin:0;width:14px;height:14px;accent-color:var(--accent)}.field-error:empty{display:none}.field-error,.error{color:#a12949;font-size:12px}.side-footer{margin-top:auto;padding-top:9px;display:flex;align-items:center;gap:7px;color:#626478;font-size:10.75px}.side-footer svg{width:14px;height:14px}.primary{min-height:37px;border:1px solid #4d41d7;border-radius:8px;background:linear-gradient(#6055f6,#4c3fda);color:white;font-size:12px;font-weight:680;letter-spacing:-.006em;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 10px 0 12px;box-shadow:inset 0 1px 0 #ffffff46,0 2px 5px #3d349b26;transition:box-shadow var(--quick) var(--ease),filter var(--quick) var(--ease),transform var(--quick) var(--ease)}.primary svg{width:17px;height:17px}.primary:hover{filter:brightness(1.08);box-shadow:inset 0 1px 0 #ffffff46,0 3px 8px #3d349b39}.primary:active{transform:scale(.985);filter:brightness(.94)}
+.splitter{position:absolute;left:calc(var(--side-width) - 4px);top:var(--bar);bottom:0;width:8px;z-index:6;cursor:col-resize;touch-action:none}.splitter::after{content:'';position:absolute;height:42px;width:2px;left:3px;top:calc(50% - 21px);border-radius:2px;background:#adabc4;opacity:0;transition:opacity var(--quick) var(--ease)}.splitter:hover::after,.splitter:focus-visible::after,.window.resizing .splitter::after{opacity:1}.splitter:focus-visible{outline-offset:-1px}.window.resizing{user-select:none;cursor:col-resize}
+.stage{max-width:1260px;margin-inline:auto;padding:26px var(--gutter) 20px;min-height:calc(100% - 0px);display:flex;flex-direction:column;gap:20px}.result-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.heading h1{font-size:clamp(24px,2.6vw,38px);font-weight:710;line-height:1.08;letter-spacing:-.045em}.heading p{color:var(--muted);font-size:13px;margin-top:8px}.result-status{display:inline-flex;align-items:center;gap:7px;color:#545771;font-size:11px;white-space:nowrap;border:1px solid #dcddeb;border-radius:7px;background:#ffffff70;padding:5px 8px;margin-bottom:1px;font-weight:600}.result-status svg{width:15px;height:15px;color:#554da6}.view-port{position:relative;min-width:0;container-type:inline-size}.view-layer{width:100%;transform-origin:50% 72px}.ghost{position:absolute;inset:0 0 auto;pointer-events:none;user-select:none;z-index:2;overflow:hidden;isolation:isolate}.ghost::after{content:'';position:absolute;inset:0;background:#3d3a6427;backdrop-filter:saturate(70%);-webkit-backdrop-filter:saturate(70%);border-radius:14px}.view-port[data-animating]{isolation:isolate}.hero{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.1fr);min-height:365px;border:1px solid #181c36;border-radius:16px;background:#191c2d;color:#fff;box-shadow:0 1px 2px #211e3e34,0 14px 32px -15px #1c173ba0}.hero-copy{position:relative;z-index:2;align-self:center;padding:30px 0 30px clamp(24px,4.5cqw,62px);min-width:0}.eyebrow{text-transform:uppercase;letter-spacing:.15em;color:#d3cff9;font-size:10px;font-weight:720;display:inline-flex;align-items:center;gap:7px}.eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:#ac9fff;box-shadow:0 0 10px #b1a3f598}.hero h2{font-size:clamp(42px,7cqw,84px);line-height:.98;font-weight:720;letter-spacing:-.068em;margin-top:18px}.hero-copy p{max-width:255px;margin-top:16px;color:#e0def0;font-size:13.5px;line-height:1.55}.hero-link{display:inline-flex;align-items:center;gap:8px;color:#f4f2ff;background:#ffffff16;border:1px solid #ffffff38;min-height:36px;text-decoration:none;border-radius:8px;padding:0 11px;margin-top:21px;font-size:12px;font-weight:650;transition:background var(--quick) var(--ease)}.hero-link:hover{background:#ffffff30}.hero-link svg{width:14px;height:14px}.hero-art{position:absolute;inset:0 0 0 33%;z-index:-1;overflow:hidden}.hero-art::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#191c2d,transparent 49%)}.hero-art>svg{height:100%;width:100%;display:block}.print-label{position:absolute;right:14px;bottom:12px;color:#e2dcf5c9;font-size:9px;letter-spacing:.11em;text-transform:uppercase;z-index:1}.workflow{list-style:none;margin:16px 0 0;padding:0;border:1px solid #dfdfeb;border-radius:12px;background:#ffffff96;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));box-shadow:0 1px 2px #23244208}.workflow li{display:flex;align-items:center;gap:10px;min-width:0;padding:13px 14px}.workflow li+li{border-left:1px solid #e3e4ee}.flow-icon,.empty-icon{display:grid;place-items:center;background:#eeecfb;color:#5149a7;width:33px;height:33px;border-radius:8px;flex-shrink:0}.flow-icon svg{width:17px;height:17px}.workflow strong,.workflow small{display:block}.workflow strong{font-size:12px}.workflow small{color:var(--muted);font-size:10.75px;margin-top:2px}.stage-footer{display:flex;flex-wrap:wrap;gap:5px 10px;justify-content:space-between;margin-top:auto;padding-top:12px;color:#64667a;font-size:10.75px;border-top:1px solid #dadcea}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.idea{overflow:hidden;min-width:0;background:#fff;border:1px solid #dedfeb;border-radius:12px;box-shadow:0 1px 3px #27244112}.thumb{height:128px;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 40% 19%,#ffffffb0,transparent 78%),var(--wash);color:var(--tint);isolation:isolate}.thumb::after{content:'';position:absolute;width:104px;height:104px;border:1px solid currentColor;border-radius:50%;opacity:.14;z-index:-1;box-shadow:0 0 0 12px #fff4}.thumb svg{width:70px;height:70px;filter:drop-shadow(0 4px 7px #2222)}.rank{position:absolute;left:11px;top:10px;font-size:10px;font-weight:700;color:var(--tint);font-variant-numeric:tabular-nums;letter-spacing:.07em}.idea-body{padding:13px 12px;min-width:0}.idea-top{display:flex;justify-content:space-between;align-items:flex-start;gap:7px}.idea h3,.empty h3{font-size:16px;font-weight:700;letter-spacing:-.028em;line-height:1.22}.match{display:block;color:var(--accent);font-size:10px;font-weight:700;margin-bottom:4px}.tagline{font-size:12px;color:var(--muted);margin-top:6px;min-height:2.8em}.icon-btn{display:grid;place-items:center;flex:none;width:29px;height:29px;border:1px solid #e1e0eb;background:#f8f8fc;border-radius:7px;color:#5e5b78;transition:background-color var(--quick) var(--ease),color var(--quick) var(--ease)}.icon-btn svg{width:16px;height:16px}.icon-btn:hover{background:#edeafc;color:var(--accent)}.icon-btn[aria-pressed=true]{background:#eae8ff;color:var(--accent);border-color:#dcd7fe}.icon-btn[aria-pressed=true] svg{fill:currentColor}.facts{padding:0;margin:12px 0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 6px;font-size:10.5px;color:#474962}.facts li{padding:3px 6px;background:#f1f1f7;border-radius:5px;white-space:nowrap}.idea details{border-top:1px solid #eeedf6;font-size:11.5px}.idea summary{cursor:pointer;padding-top:9px;font-weight:660;min-height:28px}.idea summary:hover,.text-btn:hover{color:var(--accent)}.idea details>div{padding:6px 0 0;color:var(--muted)}.idea details ol{margin:7px 0;padding-left:17px}.idea details li+li{margin-top:4px}.text-btn{background:none;border:0;padding:0;border-radius:3px;font-weight:680;color:var(--accent);min-height:29px}.empty{padding:min(12vw,80px) 20px;min-height:258px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;border-radius:14px;border:1px solid #dedfeb;background:#ffffffa9}.empty-icon{width:48px;height:48px;border-radius:12px;margin-bottom:3px}.empty-icon svg{width:29px;height:29px}.empty p{color:var(--muted);font-size:12px}.error{margin:0 0 8px}.workspace:focus-visible{outline-offset:-3px}.form-begin{display:none}
+@container (max-width:690px){.cards{grid-template-columns:1fr}.idea{display:grid;grid-template-columns:minmax(84px,24%) minmax(0,1fr)}.thumb{height:auto;min-height:124px}.thumb::after{width:69px;height:69px;box-shadow:0 0 0 7px #fff4}.thumb svg{width:48px;height:48px}.tagline{min-height:0}.hero{min-height:324px}.hero-copy{padding-left:24px}.hero h2{font-size:clamp(38px,8.2cqw,64px)}.workflow li{padding:10px 9px;gap:7px}.flow-icon{width:28px;height:28px}.workflow small{font-size:10px}}
+@container (max-width:445px){.hero{display:flex;align-items:flex-end;min-height:365px}.hero-art{inset:0 0 31%}.hero-art::after{background:linear-gradient(0deg,#191c2d,transparent 51%)}.hero-art>svg{height:100%}.hero-copy{padding:110px 18px 23px;width:100%}.hero-copy p{max-width:225px;margin-top:10px}.hero h2{font-size:clamp(35px,10cqw,44px);margin-top:8px}.hero h2 br{display:none}.hero-link{margin-top:14px}.print-label{top:10px;bottom:auto}.workflow{grid-template-columns:1fr}.workflow li{padding:10px 11px}.workflow li+li{border-left:0;border-top:1px solid #e3e4ee}}
+@media(max-width:720px){:root{--bar:104px;--gutter:14px}.window{display:grid;grid-template-columns:1fr;height:auto;min-height:100svh;overflow:visible;padding-top:var(--bar)}.titlebar{position:fixed;grid-template-columns:1fr;display:flex;flex-direction:column;align-items:stretch;z-index:10;gap:3px;padding:7px 0 8px}.brand{padding-inline:var(--gutter);height:40px}.tools{padding-inline:var(--gutter);height:38px}.nav-button{padding:0 10px}.side,.workspace{height:auto;overflow:visible;padding-top:0;min-height:0;background:transparent;backdrop-filter:none}.side{grid-row:2;border:0;padding:0 var(--gutter);margin-bottom:14px;scroll-margin-top:calc(var(--bar) + 10px)}.workspace{grid-row:1;overflow-anchor:none}.stage{padding:18px var(--gutter) 14px;min-height:0;gap:14px}.stage-footer{display:none}.side-inner{background:#fefeffd9;border:1px solid #dedfeb;border-radius:12px;padding:15px;box-shadow:0 1px 4px #251e4e0e;gap:17px}.splitter,.focus-tool{display:none}.materials{grid-template-columns:1fr 1fr}.side-footer{padding-top:0}.heading p{font-size:12px}.result-status{font-size:10px;gap:3px}.result-status svg{width:12px}.result-head{align-items:flex-start}.view-port{overflow:visible}#resultsTitle{scroll-margin-top:calc(var(--bar) + 13px)}}
+@media(max-width:345px){.nav-button{padding-inline:8px;gap:5px}.tool{width:31px}.result-status{display:none}.materials{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.ghost{display:none!important}}
+@media(forced-colors:active){.count,.nav-button[aria-pressed=true],.icon-btn[aria-pressed=true],.primary,.hero-link{border:1px solid currentColor}.brand-icon{forced-color-adjust:none}.hero-copy{background:Canvas;color:CanvasText}.hero-copy p,.eyebrow{color:CanvasText}}
+.window.is-collapsed .brand{visibility:hidden;padding:0}.window.is-collapsed .side{display:none}.window.is-collapsed .workspace{grid-column:2}.window:fullscreen{width:100%;height:100%;overflow:hidden}.idea details[open]>div{animation:details-in var(--quick) var(--ease) both}@keyframes details-in{from{opacity:.25;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:720px){.window:fullscreen{overflow:auto}.window.is-collapsed .workspace{grid-column:1}}
+input[type=range]{appearance:none;background:transparent;--fill:50%}input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:6px;background:linear-gradient(90deg,#5044dc var(--fill),#d0d0e4 var(--fill));box-shadow:inset 0 1px 1px #2a22541c}input[type=range]::-moz-range-track{height:4px;border-radius:6px;background:#d0d0e4}input[type=range]::-moz-range-progress{height:4px;border-radius:6px;background:#5044dc}input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;margin-top:-5.5px;background:#fff;border:1px solid #b6b2e1;border-radius:50%;box-shadow:0 1px 4px #29244136}input[type=range]::-moz-range-thumb{width:14px;height:14px;background:#fff;border:1px solid #b6b2e1;border-radius:50%;box-shadow:0 1px 4px #29244136}
+.idea[data-best=true]{border-color:#bfb9ed}.image-match{top:9px;right:9px;position:absolute;padding:3px 7px;border:1px solid #ffffffa0;border-radius:5px;background:#ffffffb5;color:#413995;font-size:10px;font-weight:700;line-height:1.2;letter-spacing:.01em}.compact-match{display:none}.match{margin-bottom:4px}
+@container(max-width:690px){.image-match{display:none}.compact-match{display:block}}
+@container(max-width:445px){.hero-art{inset:0 0 37%}.hero-art::after{background:linear-gradient(0deg,#191c2d,transparent 60%)}.hero-copy{align-self:end;padding:152px 18px 22px}.hero{min-height:355px}}
+@media(max-width:480px){.result-head{align-items:flex-start;flex-direction:column;gap:5px}.result-status{margin:0;background:#ffffff7d}.heading h1{font-size:27px}.heading p{margin-top:5px}.material{min-height:27px}.field select{min-height:38px}.primary{min-height:42px}}
+@media(max-width:345px){.result-status{display:none}}
+@media(prefers-reduced-transparency:reduce){.titlebar{background:#f5f4fa;backdrop-filter:none}.side{background:#efedf7;backdrop-filter:none}.ghost::after{backdrop-filter:none}}
+
+/* Glass, warm paper and a single bronze accent. The stage owns all content motion. */
+:root{--bg:#e9e7e1;--text:#262621;--muted:#5d5b52;--line:#d8d4ca;--accent:#78502e;--focus:#92663a;--quick:245ms;--bar:64px;--ease:cubic-bezier(.22,.72,.25,1)}
+.window{background:radial-gradient(ellipse at 3% 11%,#f6eee0 0,transparent 48%),radial-gradient(ellipse at 88% 3%,#cdd6cd 0,transparent 48%),#efede7}
+.titlebar{background:#f0eee6c0;border-color:#33382b24;box-shadow:0 1px 0 #fff9 inset,0 4px 14px #22221c08;backdrop-filter:blur(28px) saturate(132%);-webkit-backdrop-filter:blur(28px) saturate(132%)}
+.brand-icon{width:34px;height:34px;border-radius:10px;border-color:#424b3b;background:linear-gradient(151deg,#52614e,#242f26);color:#f7e9ce;box-shadow:inset 0 1px 0 #ffffff45,0 3px 6px #343a2826}.brand b{font-size:14px}.brand small{font-size:11px;color:#655e51}
+.tools{position:relative;justify-content:center}.tools-right{position:absolute;right:var(--gutter);top:50%;transform:translateY(-50%)}.segmented{position:relative;isolation:isolate;background:#252f2210;border:1px solid #252f2208;gap:3px;padding:3px;border-radius:10px}.nav-highlight{position:absolute;inset:3px auto 3px 0;width:var(--pill-w,0px);transform:translateX(var(--pill-x,0px));border:1px solid #fff9;border-radius:7px;background:#fffcf5e8;box-shadow:0 1px 4px #302e2520;pointer-events:none;z-index:-1}.tool,.nav-button{color:#56574d;font-size:13px}.nav-button[aria-pressed=true]{background:transparent;box-shadow:none;color:#262a22}.nav-button:not([aria-pressed=true]):hover,.tool:hover{background:#fff9;color:#242a23}.tool{border-color:#565b4826;background:#fbf9f26b}.count{color:#634b32;background:#b9976330}
+.side{background:linear-gradient(155deg,#faf4e68c,#eeeae093);backdrop-filter:blur(30px) saturate(118%);-webkit-backdrop-filter:blur(30px) saturate(118%);border-color:#4a472d24}.side-intro h2{font-size:15px}.quiet{color:var(--accent)}.quiet:hover{background:#82613e13}.field label,legend{font-size:12.5px}.field select{min-height:35px;color:#2e3026;background-color:#fffdf7bd;border-color:#62574636}.range-label span,.range-scale,.optional{color:#605b4c}.material{color:#433f36}.primary{margin-top:1px;min-height:42px;border-color:#333e31;background:linear-gradient(180deg,#4c5b47,#354233);box-shadow:inset 0 1px #fff3,0 4px 12px #38473824}.primary:hover{box-shadow:inset 0 1px #fff4,0 5px 14px #38473838}.side-footer{color:#615d53}.splitter::after{background:#8b8d7b}.side,.workspace{scrollbar-color:#9a9c8e transparent}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#66785f var(--fill),#d9d4c7 var(--fill));box-shadow:none}input[type=range]::-webkit-slider-thumb{border-color:#7c8876}input[type=range]::-moz-range-track{background:#d9d4c7}input[type=range]::-moz-range-progress{background:#66785f}input[type=range]::-moz-range-thumb{border-color:#7c8876}
+.stage{padding-top:24px;gap:20px;max-width:1380px}.heading h1{font-size:clamp(27px,3.4vw,42px);font-weight:690;letter-spacing:-.048em}.heading p{font-size:13.5px;margin-top:8px}.result-status{background:none;color:#54584e;border:0;gap:8px;padding-right:0;font-size:12px}.result-status svg{color:#666b59}.stage-footer{font-size:11px;border-color:#cfcbbf;color:#5e5e53}
+.view-port{isolation:isolate}.view-layer{position:relative;z-index:1;transform-origin:50% min(160px,34vw)}.ghost{position:absolute;z-index:0;inset:0 0 auto;overflow:clip;border-radius:18px}.ghost::after{display:none}
+.hero{min-height:clamp(385px,43cqw,545px);border-radius:18px;border-color:#1c281f;background:#17201c;box-shadow:0 1px 2px #252c2633,0 20px 44px -27px #22271fa0}.hero-copy{padding-left:clamp(24px,6cqw,80px)}.eyebrow{color:#d8be96;font-size:10px;letter-spacing:.145em}.eyebrow::before{width:16px;height:1px;background:#d8be96;box-shadow:none}.hero h2{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-weight:655;font-size:clamp(47px,8.7cqw,112px);letter-spacing:-.082em;line-height:.94;color:#fcf7ec;margin-top:18px}.hero-copy p{font-size:14px;color:#ddd9ca;max-width:30ch;margin-top:19px}.hero-link{color:#f9f1df;background:#fff6dd12;border-color:#fff6dd38;min-height:39px;padding:0 12px;margin-top:24px}.hero-link:hover{background:#fff6dd2d}.hero-art{inset:0 0 0 32%}.hero-art::after{background:linear-gradient(90deg,#17201c,transparent 35%)}.print-label{font-size:10px;color:#f3e2c9;bottom:20px;right:22px;letter-spacing:.13em}
+.workflow{margin-top:18px;background:none;box-shadow:none;border-width:1px 0 0;border-color:#d7d2c5;border-radius:0}.workflow li{padding:15px 16px}.workflow li+li{border-color:#d7d2c5}.flow-icon,.empty-icon{background:#e3e6da;color:#465746}.workflow small{font-size:11px}.cards{gap:16px}.idea{border-color:#58564724;border-radius:16px;background:#fdfcf6;box-shadow:0 1px 3px #20241d0e,0 9px 18px -16px #292e2780}.idea[data-best=true]{border-color:#8a714d70}.thumb{height:clamp(144px,18cqw,230px);background:radial-gradient(ellipse at 49% 28%,#fffcf1bb,transparent 64%),var(--wash)}.thumb::after{box-shadow:0 0 0 10px #fff3;width:120px;height:120px}.thumb svg{width:82px;height:82px}.rank{top:14px;left:14px;font-size:11px}.image-match{background:#fffdf4dd;color:#624825;right:12px;top:12px}.idea-body{padding:16px;min-width:0}.idea h3,.empty h3{font-size:19px}.idea .tagline{font-size:13px}.icon-btn{color:#5c6655;background:#f8f6ef;border-color:#d6d5c8;width:33px;height:33px}.icon-btn:hover,.icon-btn[aria-pressed=true]{background:#e5eadf;color:#3d503b;border-color:#adb7a6}.facts{margin:14px 0;color:#504d41}.facts li{background:#ece9df}.idea details{border-color:#ded9cd;font-size:12.5px}.idea summary{min-height:33px}.empty{min-height:340px;background:#fffcf487;border-color:#545a4526}.empty-study{display:grid;place-items:center;width:66px;height:66px;border-radius:18px;color:#4a5748;background:#e1e6db;border:1px solid #ced6c8;box-shadow:inset 0 1px #fff9;margin-bottom:8px}.empty-study svg{width:35px;height:35px}
+@container(max-width:690px){.hero h2{font-size:clamp(43px,9.4cqw,76px)}.hero{min-height:360px}.thumb{height:auto;min-height:140px}.thumb::after{height:68px;width:68px}.thumb svg{width:50px;height:50px}.idea-body{padding:13px}.idea .tagline{font-size:12.5px}.workflow li{padding:12px 9px}}
+@container(max-width:445px){.hero{min-height:414px}.hero-copy{padding:0 20px 22px}.hero h2{font-size:clamp(36px,11cqw,54px);letter-spacing:-.068em}.hero-art{inset:0 0 30%}.hero-art::after{background:linear-gradient(0deg,#17201c,transparent 64%)}.hero-link{margin-top:15px}.hero-copy p{margin-top:10px}.print-label{top:12px;right:14px;font-size:9px}.workflow li+li{border-left:0}.workflow li{padding:10px 8px}.idea h3{font-size:17px}}
+@media(max-width:720px){:root{--bar:102px;--gutter:16px}.titlebar{gap:3px}.tools{justify-content:flex-start}.stage{padding-top:17px;gap:16px}.side-inner{background:#fbf8ef;border:1px solid #b5ad9b6b;box-shadow:none}.side{background:none}.window:fullscreen{height:auto;min-height:100%;overflow:auto}}
+@media(max-width:480px){.heading h1{font-size:29px}.result-status{margin:0;padding:0}.hero-link,.nav-button{min-height:35px}}
+@media(prefers-reduced-transparency:reduce){.titlebar,.side{background:#f1ede3;backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(forced-colors:active){.nav-button[aria-pressed=true]{border:1px solid currentColor}.nav-highlight{display:none}.hero h2,.hero-copy p,.eyebrow{color:CanvasText}}
+.hero h2 span{white-space:nowrap}.hero h2{font-size:clamp(45px,8.5cqw,100px)}
+@container(max-width:690px){.hero h2{font-size:clamp(40px,9.1cqw,72px)}}
+@container(max-width:445px){.hero h2{font-size:clamp(35px,10.4cqw,50px)}}
+
+/* Optical alignment and the shared interaction rhythm. */
+:root{--gutter:20px;--quick:245ms;--list-ease:cubic-bezier(.22,.82,.24,1);--ink:#222821;--soft-rule:#444a3a24;--focus:#416843;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif}
+body{color:var(--ink)}.stage{gap:20px;padding-block:20px}.brand,.tools,.side-inner{padding-inline:20px}.brand{gap:8px}.brand small{margin-top:2px}.heading h1{font-size:clamp(29px,3.35vw,42px);letter-spacing:-.048em;line-height:1.08}.heading p{line-height:1.45}.result-status{align-self:flex-end;padding:0 0 2px}.hero{border-radius:20px}.hero-copy{padding-left:clamp(24px,5.5cqw,72px)}.cards{gap:20px}.idea-body{padding:20px}.idea-top{gap:8px}.card-actions{display:flex;gap:4px;flex:none}.card-actions .icon-btn{width:30px;height:32px}.card-more{border-color:transparent;background:transparent}.card-more[aria-expanded=true]{background:#e5eadf;color:#3d503b}.card-more svg{width:15px;height:15px}.facts{column-gap:6px;row-gap:5px}.workflow{margin-top:20px}.workflow li{gap:8px;padding:15px 20px}.stage-footer{padding-top:12px}.side-intro{border-bottom:1px solid var(--soft-rule);padding-bottom:8px}.side-inner,.field,.two{gap:20px}.field{gap:8px}.two{gap:8px}.range-field{row-gap:3px}.range-label{min-height:20px}.range-label span{font-size:11px;font-weight:590;color:#4d5d48;font-variant-numeric:tabular-nums}.materials{gap:3px}.material{min-height:26px;border-radius:7px;padding-inline:4px;margin-inline:-4px;transition:background-color var(--quick) var(--ease)}.material:hover,.material:has(input:focus-visible){background:#5b705011}.material input{accent-color:#4d6846}.side-footer{margin-top:auto}
+.range-wrap{height:34px;position:relative;isolation:isolate}.range-wrap::before{content:'';position:absolute;inset:0;border-radius:9px;pointer-events:none}.range-wrap:focus-within:has(input:focus-visible)::before{outline:2px solid var(--focus);outline-offset:1px}.range-wrap input[type=range]{position:absolute;inset:0;opacity:0;height:100%;z-index:1;outline:none}.range-wrap input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-9px}.range-wrap input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0}.range-visual{position:absolute;inset:0 11px;pointer-events:none}.range-rail,.range-fill{position:absolute;inset:14px 0 auto;height:6px;border-radius:10px}.range-rail{inset-inline:-3px;background:#d5d8cb;box-shadow:inset 0 1px 2px #24312318}.range-fill{background:#60785a;transform:scaleX(var(--range-progress,.5));transform-origin:left;transition:transform 155ms var(--list-ease)}.range-dot{position:absolute;left:var(--fill,50%);top:50%;height:21px;width:21px;display:grid;place-items:center;transform:translate(-50%,-50%);transition:left 155ms var(--list-ease)}.range-dot::after{content:'';width:100%;height:100%;border-radius:50%;background:linear-gradient(#fff,#fdfcf8);border:1px solid #3c4a392e;box-shadow:0 2px 4px #28372330;transition:transform 205ms var(--ease),box-shadow var(--quick) var(--ease)}.range-wrap:active .range-dot::after{transform:scale(1.15);box-shadow:0 3px 7px #28372342}
+.choice-btn{width:100%;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:4px;padding:0 7px 0 9px;min-height:35px;color:#293027;background:#fffdf8de;border:1px solid #4f55402e;border-radius:8px;box-shadow:0 1px 2px #292b2010;font-size:12px;text-align:left;transition:box-shadow var(--quick) var(--ease),background var(--quick) var(--ease)}.choice-btn span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.choice-btn svg{width:12px;height:12px;color:#58624f}.choice-btn:hover,.choice-btn[aria-expanded=true]{background:#fff;box-shadow:0 1px 3px #292b2027}.choice-btn[aria-expanded=true] svg{color:var(--focus)}
+.context-sheet{position:fixed;inset:auto;margin:0;max-width:calc(100vw - 16px);overflow:auto;overscroll-behavior:contain;min-width:146px;padding:5px;border:1px solid #434c3d32;border-radius:12px;color:#20271f;background:#f8f8f0ed;box-shadow:inset 0 1px #fffc,0 2px 8px #2628201c,0 16px 30px -9px #2628204d;backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);z-index:100}.context-sheet[hidden]{display:none}.context-sheet button{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:5px 8px;background:transparent;border:none;border-radius:7px;text-align:left;font-size:13px;white-space:nowrap;color:inherit;outline:none;transition:background-color 200ms var(--ease)}.context-sheet button:is(:hover,:focus){background:#dce6d8;color:#192d18}.context-sheet button svg{height:15px;width:15px}.context-sheet .choice-mark{width:15px;color:#3b5d38}.context-sheet .choice-mark:empty{visibility:hidden}
+.idea details[open]>div{animation:none}.idea summary{display:flex;align-items:center;gap:8px;min-height:38px;padding-block:5px;list-style:none;border-radius:4px}.idea summary::-webkit-details-marker{display:none}.idea summary::before{content:'';display:block;inline-size:6px;block-size:6px;border-right:1.4px solid;border-bottom:1.4px solid;transform:translateX(1px) rotate(-45deg);transition:transform var(--quick) var(--list-ease);margin-inline:2px 4px}.idea details[open]:not([data-closing]) summary::before{transform:translateY(-2px) rotate(45deg)}.idea details>div>ol{margin:8px 0 6px}.idea details>div>ol li{line-height:1.45}.idea details>div>ol li+li{margin-top:6px}.leaving-card{position:fixed!important;z-index:8;pointer-events:none;margin:0!important;overflow:hidden}
+@container(max-width:800px){.idea-body{padding:16px}.card-actions{gap:2px}.workflow li{padding-inline:12px}}
+@container(min-width:691px) and (max-width:850px){.idea-top{position:relative;display:block;padding-top:30px}.card-actions{position:absolute;right:0;top:-5px}.idea-body{padding:14px}.idea h3{font-size:17px}}
+@container(max-width:445px){.hero-copy{padding-left:20px}.idea-top{gap:4px}.card-actions .icon-btn{width:27px}.idea-body{padding:12px}.idea h3{font-size:16px}}
+@media(max-width:720px){:root{--gutter:20px}.stage{padding-block:20px}.side-inner{padding:20px}.side .two{gap:8px}.tools-right{right:20px}.result-status{align-self:auto}}
+@media(max-width:360px){:root{--gutter:16px}.brand,.tools,.side-inner{padding-inline:16px}.tools-right{right:16px}}
+@media(prefers-reduced-transparency:reduce){.context-sheet{background:#f8f8f0;backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(forced-colors:active){.range-wrap input[type=range]{opacity:1;appearance:auto}.range-visual{display:none}.context-sheet,.choice-btn{border:1px solid ButtonText}.context-sheet button:focus{outline:2px solid Highlight;outline-offset:-2px}.choice-mark{color:ButtonText}}
+
+.stage{max-width:1640px;min-height:0;gap:16px}.stage-footer{margin-top:4px}.heading p{font-size:14.5px}.hero{min-height:clamp(240px,27cqw,360px)}.hero h2{font-size:clamp(43px,6.3cqw,84px);margin-top:10px}.hero h2 br{display:none}.hero-copy{padding:27px 14px 27px clamp(24px,4cqw,54px);max-width:57%}.hero-copy p{max-width:34ch;margin-top:12px}.hero-link{margin-top:15px}.hero-art>svg{object-fit:cover}.side-tip{font-size:12px;color:var(--muted);line-height:1.42;margin-top:-10px}.side-tip strong{color:var(--ink)}.side-footer{margin-top:0}.view-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:16px;padding:12px 14px;background:#faf9f3b8;border:1px solid var(--soft-rule);border-radius:12px;font-size:13px;color:#4e544a}.view-bar p{line-height:1.4;margin-top:3px}.view-bar>p{margin-top:0}.bar-actions{display:flex;flex-wrap:wrap;gap:4px 10px}.section-row{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin-bottom:12px}.section-row h2{font-size:clamp(19px,2.6cqw,25px);letter-spacing:-.035em;line-height:1.12}.section-row p{font-size:13px;color:var(--muted);line-height:1.4;margin-top:4px}.starter{margin-top:20px}.result-foot{padding-top:14px;border-top:1px solid var(--soft-rule)}
+.shortcut-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.shortcut{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;text-align:left;padding:12px;background:#faf9f2;border:1px solid var(--soft-rule);border-radius:12px;color:var(--ink);transition:background 220ms,box-shadow 220ms,transform 220ms}.shortcut:hover{background:#fffdf7;box-shadow:0 8px 19px -14px #2538238c;transform:translateY(-2px)}.shortcut:active{transform:scale(.987)}.shortcut small{display:block;color:var(--muted);margin-top:3px;font-size:11.5px;line-height:1.35}.shortcut strong{font-size:13px;display:block;line-height:1.15}.shortcut svg,.browse-btn svg,.open-guide svg{height:18px;width:18px;flex:none}.shortcut>svg{color:#557054}.shortcut-mark{display:grid;place-items:center;border-radius:9px;width:34px;height:34px;background:#e6ebe0;color:#485a47}.browse-btn,.open-guide{display:inline-flex;gap:7px;align-items:center}.browse-btn{white-space:normal;text-align:left}.view-bar .text-btn,.section-row .text-btn{min-height:32px}
+.cards{align-items:stretch}.idea[data-costume]{cursor:pointer;transition:background 245ms,border-color 245ms,box-shadow 245ms}.idea[data-costume]:hover,.idea[data-costume]:focus-within{border-color:#778773a0;box-shadow:0 10px 24px -18px #2c422d91}.idea-body{display:flex;flex-direction:column;min-width:0}.idea-top{min-height:0}.idea h3{font-size:clamp(19px,2.15cqw,26px);letter-spacing:-.042em;line-height:1.08}.idea .tagline{font-size:13px;min-height:0;line-height:1.4}.thumb{height:clamp(95px,13.2cqw,172px)}.facts{font-size:11.25px;margin:10px 0 8px}.card-note{margin:0 0 10px;color:#4b5b49;font-size:12px;line-height:1.35}.open-guide{margin-top:auto;align-self:start;min-height:35px;color:#2d5838;border:0;background:transparent;text-align:left;padding:4px 0;font-weight:650;font-size:13px}.open-guide svg{transition:transform 250ms var(--list-ease)}.open-guide:hover svg{transform:translateX(3px)}.empty{text-align:center;padding-block:26px;min-height:0}.empty .text-btn{margin-inline:6px}
+@container(max-width:690px){.hero-copy{padding:22px 16px 22px 20px}.hero h2{font-size:clamp(36px,8cqw,58px)}.shortcut-grid{grid-template-columns:1fr}.shortcut small{font-size:12px}.idea-top{display:flex;position:static;padding-top:0}.idea .card-actions{position:static}.thumb{min-height:124px;height:auto}.idea h3{font-size:21px}.cards{gap:12px}.idea .facts{font-size:11px}} 
+@container(min-width:691px) and (max-width:850px){.idea-top{padding-top:4px;display:flex}.idea .card-actions{position:static;flex-direction:column}.idea-body{padding:14px}.idea .tagline{font-size:12px}.shortcut{grid-template-columns:auto minmax(0,1fr)}.shortcut>svg{display:none}}
+@container(max-width:460px){.hero{min-height:240px;display:flex;align-items:flex-end}.hero-copy{max-width:none;padding:48px 16px 18px}.hero-art{inset:0}.hero-art::after{background:linear-gradient(90deg,#16211a 4%,#152219f0 33%,#19221b2b 100%),linear-gradient(0deg,#17201c,transparent 75%)}.print-label{display:none}.view-bar{flex-wrap:wrap}.idea{grid-template-columns:76px minmax(0,1fr)}.thumb{min-height:118px}.thumb::after{width:55px;height:55px}.thumb>svg{width:43px;height:43px}.idea h3{font-size:18px}.idea .tagline{font-size:12.5px}.idea .card-actions .icon-btn{width:30px;height:32px}.idea .card-actions{flex-direction:column;gap:0}.idea-body{padding:11px}.idea .facts{margin-top:7px}.result-status{align-self:flex-start}}
+@container(max-width:330px){.idea{grid-template-columns:57px minmax(0,1fr)}.thumb::after{width:40px;height:40px;box-shadow:none}.thumb>svg{width:34px;height:34px}.rank{font-size:10px}.idea .card-actions .icon-btn{width:28px}}
+.build-dialog{position:fixed;inset:0;margin:auto;width:80vw;max-width:none;height:80vh;height:80dvh;max-height:none;overflow:hidden;padding:0;background:#faf8f0;color:var(--ink);border:1px solid #fff9;border-radius:22px;box-shadow:0 24px 110px #171d1760,0 4px 14px #171d1733;transform-origin:center;container-type:inline-size}.build-dialog:not([open]){display:none}.build-dialog::backdrop{background:#212c2378;backdrop-filter:blur(9px) saturate(.76);-webkit-backdrop-filter:blur(9px) saturate(.76);animation:guide-back-in 530ms ease-out both}.build-dialog.closing::backdrop{animation:guide-back-out 285ms ease-in both}@keyframes guide-back-in{from{background:#212c2300;backdrop-filter:blur(0)}}@keyframes guide-back-out{to{background:#212c2300;backdrop-filter:blur(0)}}html.guide-open{overflow:hidden}.guide-interior{height:100%;display:grid;grid-template-rows:49px minmax(0,1fr)}.guide-top{display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #3e4e3926;background:#f4f2e9}.guide-label{font-size:12px;font-weight:700;color:#475346}.guide-close{display:grid;place-items:center;width:31px;height:31px;border:1px solid #35633d26;border-radius:100%;background:#e5e9df;color:#273d2c;transition:background 200ms}.guide-close:hover{background:#d7e2d1}.guide-close svg{width:16px;height:16px}.guide-scroll{height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}.guide-intro{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:clamp(14px,3cqw,34px);background:radial-gradient(ellipse at 18% 50%,#ffffffa0,transparent 70%),var(--pattern-bg);border-bottom:1px solid #3e4e3926}.guide-illustration{height:clamp(68px,12cqw,122px);aspect-ratio:1;display:grid;place-items:center;border:1px solid #fff9;border-radius:20px;background:#fff7;color:var(--pattern-ink)}.guide-illustration svg{width:56%;height:56%}.guide-intro h2{font-size:clamp(26px,5cqw,54px);line-height:1.01;letter-spacing:-.06em}.guide-intro p{font-size:clamp(13px,1.7cqw,17px);color:#333c32;margin-top:6px;line-height:1.32}.guide-metrics{list-style:none;margin:13px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px}.guide-metrics li span,.guide-metrics li strong{display:block}.guide-metrics li span{font-size:11px;color:#4b5346}.guide-metrics li strong{font-size:13px;margin-top:2px}.guide-columns{display:grid;grid-template-columns:minmax(225px,.85fr) minmax(0,1.4fr);gap:clamp(16px,3cqw,34px);padding:clamp(14px,3cqw,34px)}.guide-columns h3{font-size:clamp(17px,2.25cqw,24px);letter-spacing:-.035em;line-height:1.17}.guide-copy,.estimate-note{font-size:12.5px;line-height:1.48;color:var(--muted);margin-top:6px}.estimate-note{margin-top:12px}.guide-steps-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}.guide-steps-head span{font-size:11px;white-space:nowrap;border:1px solid #cfd9c9;background:#e7ede4;color:#32523b;border-radius:12px;padding:4px 8px}.supply-list,.build-steps{list-style:none;margin:10px 0 0;padding:0}.supply-list li,.build-steps li{display:grid;gap:9px;padding:9px 0;border-top:1px solid #33403226}.supply-list li{grid-template-columns:minmax(0,1fr) auto}.supply-list span{display:block;color:var(--muted);font-size:11.5px;line-height:1.33;margin-top:3px}.supply-list strong,.supply-list b{font-size:12px}.supply-list b{color:#425d43;font-variant-numeric:tabular-nums}.build-steps li{grid-template-columns:auto minmax(0,1fr)}.build-steps h4{font-size:14px;margin:1px 0 0;display:inline-block}.step-number{display:grid;place-items:center;border-radius:8px;background:#e8ebe1;color:#4a5d47;min-width:29px;height:29px;font-size:11px;font-weight:650}.step-time{color:#53614f;font-size:11.5px;margin-left:8px;white-space:nowrap}.build-steps p{font-size:13px;line-height:1.45;margin-top:5px;color:#363c33}.step-check{display:inline-flex;align-items:center;gap:6px;font-size:12px;min-height:31px;color:#405640;cursor:pointer}.step-check input{accent-color:#466b4f;margin:0;width:15px;height:15px}.build-steps li:has(input:checked) .step-number{background:#d7e6d0;color:#264c2e}.guide-proxy.idea{position:absolute;inset:0 auto auto 0;margin:0;transform-origin:top left;z-index:3;pointer-events:none;box-shadow:none}.build-dialog .guide-proxy[aria-hidden=true]{cursor:default}
+@container(max-width:550px){.guide-columns{grid-template-columns:1fr}.guide-intro{gap:10px}.guide-illustration{height:58px}.guide-metrics{gap:6px 13px}.guide-columns{gap:18px}}
+@media(max-width:600px){.build-dialog{width:calc(100vw - 22px);height:80dvh;border-radius:18px}}
+@media(prefers-reduced-transparency:reduce){.build-dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none;background:#222b23ae}}
+@media(forced-colors:active){.guide-close,.shortcut,.view-bar,.build-dialog{border:1px solid ButtonText}.guide-metrics li span,.guide-copy,.estimate-note{color:CanvasText}}
+.hero-copy{max-width:none}.hero h2{font-size:clamp(40px,5.2cqw,73px)}.hero h2 br{display:initial}.hero-copy p{max-width:36ch}.guide-top-actions{display:flex;gap:10px;align-items:center}.guide-jump{padding:4px 9px;min-height:32px;border:1px solid #3e4e3926;border-radius:8px;color:#38563e;background:#fdfbf3;font-size:12px;font-weight:650}.guide-jump:hover{background:#edf0e5}.guide-steps:focus-visible{outline-offset:4px}
+@container(max-width:460px){.hero h2{font-size:clamp(33px,10.7cqw,49px)}.hero h2 br{display:none}.hero-copy p{max-width:29ch}.hero-copy{padding-top:55px}}
+
+
+/* Workshop controls and compact split-view guide */
+.window{background:#f2f0e9}.side{background:#ebe9e0de}.workspace{background:#f7f5ef}.idea[data-costume]{background:#fffdf8;box-shadow:none}.idea[data-costume]:hover,.idea[data-costume]:focus-within{box-shadow:0 8px 18px -16px #2c422da3}.idea .thumb::after{box-shadow:none}.shortcut{background:#fcfaf4;border-radius:10px}.shortcut-mark{background:transparent;color:#50634e}.idea .facts>span{background:transparent;border:0;padding-inline:0}.idea .facts{column-gap:12px}.result-status{letter-spacing:0;background:transparent;border:0}.choice-btn{border-radius:9px;background:#f8f6ef;box-shadow:none}.choice-btn:active,.guide-jump:active{transform:scale(.97)}.guide-jump{border-radius:100px;transition:background 160ms,transform 160ms}.card-actions .icon-btn{border-radius:50%}
+.material,.step-check{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:8px;cursor:pointer}.material{min-height:31px;padding:3px 6px;border:1px solid transparent;transition:background 170ms,border-color 170ms}.material:hover{background:#fffaf280}.material:has(:checked){background:#e1e7d9;border-color:#52664d24}.step-check{display:inline-flex;min-height:34px;padding:2px 8px 2px 0;border-radius:6px}.material input,.step-check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.check-control{width:23px;height:16px;flex:none;display:grid;place-items:center;border-radius:999px;color:#fff;background:#f7f4eb;border:1px solid #7c8873;pointer-events:none;transition:background 190ms,border-color 190ms,transform 150ms}.check-control svg{width:13px;height:13px;opacity:0;transform:scale(.7) translateY(1px);transition:opacity 130ms,transform 210ms cubic-bezier(.2,.74,.27,1.34)}.check-control svg path{stroke-width:2.4}input:checked+.check-control{background:#38533f;border-color:#38533f}input:checked+.check-control svg{opacity:1;transform:none}.material:active .check-control,.step-check:active .check-control{transform:scale(.87)}.material:has(input:focus-visible),.step-check:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}.build-steps li:has(input:checked){border-top-color:#7c95787a}
+.range-wrap{height:40px}.range-visual{inset-inline:13px}.range-rail,.range-fill{inset-block-start:15px;height:10px}.range-rail{inset-inline:0;background:#d6d8cd;box-shadow:inset 0 1px 2px #24312334}.range-fill{background:#426447}.range-wrap input[type=range]::-webkit-slider-thumb{width:26px;height:26px;margin-top:-11px}.range-wrap input[type=range]::-moz-range-thumb{width:26px;height:26px}.range-dot{width:25px;height:25px}.range-dot::after{background:#fffdf6;border-color:#52664e77;box-shadow:0 2px 5px #23382245,inset 0 0 0 2px #fff9}.range-wrap:active .range-dot::after{transform:scale(1.06);box-shadow:0 2px 6px #263b305c}.range-ticks{position:absolute;inset:18px 2px auto;display:flex;justify-content:space-between}.range-ticks i{width:4px;height:4px;background:#6c786372;border-radius:100%}#scaryLabel{display:inline-block;transform-origin:right center;font-variant-numeric:tabular-nums;color:#304b37}
+.build-dialog{width:min(74vw,880px);height:min(74dvh,740px);border-radius:17px;box-shadow:0 20px 70px #141f184a,0 3px 10px #141f1824}.build-dialog::backdrop{background:#2028205e;backdrop-filter:blur(6px) saturate(.85);-webkit-backdrop-filter:blur(6px) saturate(.85);animation-duration:340ms}.build-dialog.closing::backdrop{animation-duration:250ms}.guide-interior{background:#fbf9f3}.guide-top{background:#f0eee5}.guide-close{transition:background 160ms,transform 165ms}.guide-close:active{transform:scale(.9)}.guide-proxy-shell{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}.guide-proxy.idea{overflow:hidden;transform-origin:top left}
+@media(max-width:800px){.build-dialog{width:calc(100vw - 28px);max-width:640px;height:76dvh}}@media(max-height:500px){.build-dialog{height:calc(100dvh - 26px)}}
+@media(prefers-reduced-motion:reduce){.material,.check-control,.check-control svg,.choice-btn,.guide-jump,.guide-close,.range-fill,.range-dot,.range-dot::after{transition:none!important}.build-dialog::backdrop,.build-dialog.closing::backdrop{animation:none!important}.material:active .check-control,.step-check:active .check-control,.guide-close:active,.guide-jump:active,.choice-btn:active{transform:none}}
+@media(prefers-reduced-transparency:reduce){.build-dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none;background:#222b2394}}
+@media(forced-colors:active){.material:has(:checked){border-color:Highlight}.material input,.step-check input{position:static;inset:auto;width:16px;height:16px;opacity:1;appearance:auto}.check-control{display:none!important}}
+
 </style>
 </head>
-<body>
-<div class="wrap">
-  <div>
-    <h1>🎃 Costume Lab</h1>
-    <p class="sub">Kiroween · Costume Contest — tell us your vibe, get three buildable ideas.</p>
-    <form id="form" class="card">
-      <label for="occasion">Occasion</label>
-      <select id="occasion" required aria-describedby="occasionError">
-        <option value="party">Party</option>
-        <option value="trick-or-treat">Trick or treat</option>
-        <option value="work">Work / campus</option>
-      </select>
-      <p id="occasionError" class="sr-only" role="alert"></p>
-      <label for="scary" id="scary-label">Scariness: <span id="scaryLabel">Creepy (3)</span></label>
-      <input type="range" id="scary" name="scary" min="1" max="5" step="1" value="3" aria-describedby="scaryHint">
-      <p class="sr-only" id="scaryHint">1 is friendly, 5 is nightmare. The current value is announced as you move the slider.</p>
-      <label for="budget">Budget</label>
-      <select id="budget">
-        <option value="low">Low (under 20 €)</option>
-        <option value="medium">Medium (20–50 €)</option>
-        <option value="high">High (50 €+)</option>
-      </select>
-      <label for="group">Group</label>
-      <select id="group">
-        <option value="solo">Solo</option>
-        <option value="pair">Pair</option>
-        <option value="group">Group</option>
-      </select>
-      <fieldset style="border:0;padding:0;margin:14px 0 0">
-        <legend><strong>Materials you already have</strong></legend>
-        <div class="checks" id="materials">
-          <label><input type="checkbox" value="fabric"> fabric / old clothes</label>
-          <label><input type="checkbox" value="cardboard"> cardboard</label>
-          <label><input type="checkbox" value="makeup"> makeup</label>
-          <label><input type="checkbox" value="glow"> glow sticks / LED</label>
-          <label><input type="checkbox" value="print"> printer</label>
-        </div>
-      </fieldset>
-      <button type="submit">Generate 3 costumes</button>
-      <button type="button" class="secondary" id="showFavs">Show saved favourites (<span id="favCount">0</span>)</button>
-    </form>
-  </div>
-  <div id="results" tabindex="-1" role="region" aria-label="Costume suggestions" aria-busy="false">
-    <h2 id="resultsTitle" class="sr-only" tabindex="-1">Your three ideas will appear here.</h2>
-    <div class="card"><strong>Your three ideas will appear here.</strong><p class="sub">Pick an occasion and press Generate. Everything runs offline in this page.</p></div>
-  </div>
-</div>
-<p id="live" class="sr-only" role="status" aria-live="polite"></p>
-<footer>Built with Kiro · Kiroween 2026 · Costume Contest · No data leaves your browser.</footer>
-
+<body id="top"><a class="skip" href="#form">Skip to planner controls</a>
+<div class="window" id="desktopWindow">
+<header class="titlebar"><div class="brand"><span class="brand-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8c3-1.5 6.6-1.3 10 1 3.4-2.3 7-2.5 10-1l-1.6 5.3c-.8 2.6-4.3 3.7-6.4 1.6l-2-2-2 2c-2.1 2.1-5.6 1-6.4-1.6ZM5.5 10l3 1m7 0 3-1"/></svg></span><div><b>Costume Lab</b><small>Costume planner</small></div></div><div class="tools"><nav class="segmented" aria-label="Workspace views"><button class="nav-button" type="button" id="showPlanner" aria-controls="results" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM9 5v14m3-10h5m-5 4h5"/></svg>Planner</button><button class="nav-button" type="button" id="showFavs" aria-controls="results" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Saved <span id="favCount" class="count" aria-hidden="true">0</span></button></nav><div class="tools-right"><button type="button" class="tool focus-tool" id="toggleSide" aria-controls="plannerSide" aria-label="Hide setup sidebar" title="Hide setup sidebar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM10 5v14"/></svg></button><button type="button" class="tool" id="fullView" aria-label="Enter full screen" title="Enter full screen" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/></svg></button></div></div></header>
+<aside class="side" id="plannerSide" aria-labelledby="setupTitle"><form id="form" class="side-inner"><div class="side-intro"><h2 id="setupTitle">Your setup</h2><button type="reset" id="resetBrief" class="quiet">Reset</button></div>
+<div class="field"><label for="occasion">Occasion</label><select id="occasion" required aria-describedby="occasionError"><option value="party">Party</option><option value="trick-or-treat">Trick or treat</option><option value="work">Work / campus</option></select><p id="occasionError" class="field-error" role="alert"></p></div>
+<div class="field range-field"><div class="range-label"><label for="scary">Scariness</label><span id="scaryLabel" aria-hidden="true">Creepy (3)</span></div><div class="range-wrap"><input type="range" id="scary" min="1" max="5" value="3" aria-describedby="scaryHint"><span class="range-visual" aria-hidden="true"><span class="range-rail"></span><span class="range-fill"></span><span class="range-ticks"><i></i><i></i><i></i><i></i><i></i></span><span class="range-dot"></span></span></div><div class="range-scale" id="scaryHint"><span>Friendly</span><span>Nightmare</span></div></div>
+<div class="two"><div class="field"><label for="budget">Budget</label><select id="budget" aria-describedby="budgetHint"><option value="low">Under €20</option><option value="medium">Under €50</option><option value="high">No limit</option></select></div><div class="field"><label for="group">Group size</label><select id="group"><option value="solo">Solo</option><option value="pair">Pair</option><option value="group">Group</option></select></div></div>
+<p class="side-tip" id="budgetHint">Budget is for the <strong>whole look</strong>, including both or all three outfits if needed. Base clothes are assumed.</p><fieldset><legend>Materials on hand <span class="optional">Optional</span></legend><p class="side-tip material-tip" style="margin:3px 0 7px">Mark supplies you have to adjust the cost estimate.</p><div class="materials" id="materials"><label class="material"><input type="checkbox" value="fabric"><span class="check-control" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>Fabric scraps / sheets</label><label class="material"><input type="checkbox" value="cardboard"><span class="check-control" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>Cardboard</label><label class="material"><input type="checkbox" value="makeup"><span class="check-control" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>Makeup</label><label class="material"><input type="checkbox" value="glow"><span class="check-control" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>Glow sticks / LEDs</label><label class="material"><input type="checkbox" value="print"><span class="check-control" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>Printer</label></div></fieldset>
+<button type="submit" class="primary">Find three ideas <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><p class="side-footer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V8a4 4 0 0 1 8 0v3m-10 0h12v9H6z"/></svg>Saved on this device</p></form></aside><div class="splitter" id="splitter" role="separator" tabindex="0" aria-label="Setup sidebar width" aria-controls="plannerSide" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="260" aria-valuenow="244"></div>
+<main class="workspace" id="workspace" aria-label="Costume workspace"><section class="stage" id="results" aria-labelledby="resultsTitle" aria-busy="false"><div class="result-head"><div class="heading"><h1 id="resultsTitle" tabindex="-1">Costume planner</h1><p id="resultsHint">Plan a DIY costume.</p></div><span class="result-status" id="viewStatus"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v13H4zM3 4h18v3H3zm6 7h6"/></svg><span>12 costume patterns</span></span></div><div id="viewport" class="view-port"><div id="resultsContent" class="view-layer"></div></div><footer class="stage-footer"><span>Costume Lab · Kiroween 2026</span><span>Offline workspace</span></footer></section></main>
+</div><p id="live" class="sr-only" role="status" aria-live="polite"></p>
 <script>
 const COSTUMES = [
-  {id:"ghost-sheet", name:"Friendly Ghost", tagline:"Classic sheet ghost, kinder edition.", occasions:["trick-or-treat","party"], scary:2, budget:"low", group:"solo", needs:["fabric"], difficulty:"Easy", timeMins:20, steps:["Cut eye holes in a white bedsheet","Add black felt mouth","Tape cardboard chain to hold the hem"]},
-  {id:"scarecrow", name:"Scarecrow", tagline:"Cozy field guardian with straw hands.", occasions:["party","trick-or-treat"], scary:2, budget:"low", group:"solo", needs:["fabric"], difficulty:"Easy", timeMins:45, steps:["Wear flannel + jeans","Stitch burlap patches","Make straw hands from raffia"]},
-  {id:"robot", name:"Cardboard Robot", tagline:"Shiny, beepy, 100% recyclable.", occasions:["party","work"], scary:1, budget:"low", group:"solo", needs:["cardboard","glow"], difficulty:"Medium", timeMins:60, steps:["Wrap torso box in foil","Add bottle-cap buttons","Attach LED strip arms"]},
-  {id:"vampire", name:"Midnight Vampire", tagline:"Velvet collar, instant drama.", occasions:["party"], scary:3, budget:"medium", group:"solo", needs:["makeup"], difficulty:"Medium", timeMins:50, steps:["Black shirt + red bowtie","Face-paint pale + fangs","Make cardboard medallion"]},
-  {id:"witch", name:"Campus Witch", tagline:"Practical hat, ready for night walks.", occasions:["party","work"], scary:3, budget:"medium", group:"solo", needs:["fabric"], difficulty:"Medium", timeMins:40, steps:["Shape felt hat","Add purple scarf + potion bottle","Print spell cards"]},
-  {id:"mummy", name:"Toilet-Paper Mummy", tagline:"Wrap yourself, leave no mess (almost).", occasions:["party","trick-or-treat"], scary:3, budget:"low", group:"solo", needs:[], difficulty:"Easy", timeMins:25, steps:["Wear white base layer","Wrap paper strips","Smudge edges with makeup"]},
-  {id:"werewolf", name:"Werewolf Bite", tagline:"Normal hoodie, terrifying reveal.", occasions:["party"], scary:4, budget:"medium", group:"solo", needs:["makeup","glow"], difficulty:"Hard", timeMins:70, steps:["Rip flannel hem for claws","Paint bite + shake","Add LED moon pendant"]},
-  {id:"ghostbusters", name:"Ghostbuster Duo", tagline:"Two backpacks, one very spooked ghost.", occasions:["party"], scary:2, budget:"medium", group:"pair", needs:["cardboard","glow"], difficulty:"Medium", timeMins:80, steps:["Build cardboard proton packs","Add glow-tube hoses","Print name badges"]},
-  {id:"skeleton", name:"Dancing Skeleton", tagline:"Glow-in-the-dark bones, party-proof.", occasions:["party","work"], scary:4, budget:"medium", group:"solo", needs:["glow","print"], difficulty:"Medium", timeMins:55, steps:["Tape printed bone shapes","Add glow dots","Wear black base"]},
-  {id:"pumpkin", name:"Pumpkin Trio", tagline:"Three heads, one shared stem.", occasions:["trick-or-treat","party"], scary:2, budget:"low", group:"group", needs:["fabric","glow"], difficulty:"Easy", timeMins:35, steps:["Wear orange tops","Paint triangle faces","Add curly stem hats"]},
-  {id:"zombie", name:"Neon Zombie", tagline:"Glow paint + very serious walk.", occasions:["party","work"], scary:5, budget:"medium", group:"solo", needs:["makeup","glow"], difficulty:"Hard", timeMins:65, steps:["Tear old hoodie","Paint neon wounds","Practice slow walk"]},
-  {id:"alien", name:"Tiny Alien Crew", tagline:"Green face paint, big mystery.", occasions:["work","party"], scary:1, budget:"low", group:"group", needs:["makeup"], difficulty:"Easy", timeMins:30, steps:["Green face paint + black eyes","Silver oversized shirts","Make antenna headbands"]}
+  {id:"ghost-sheet", name:"Friendly Ghost", tagline:"A white layer, dark eyes and a scalloped hem.", occasions:["trick-or-treat","party"], scary:2, group:"solo", difficulty:"Easy"},
+  {id:"scarecrow", name:"Scarecrow", tagline:"Flannel, denim and a few tufts of raffia.", occasions:["party","trick-or-treat"], scary:2, group:"solo", difficulty:"Easy"},
+  {id:"robot", name:"Cardboard Robot", tagline:"A foil-covered shell with bottle-cap controls.", occasions:["party","work"], scary:1, group:"solo", difficulty:"Medium"},
+  {id:"vampire", name:"Midnight Vampire", tagline:"A dark shirt, pale makeup and a red accent.", occasions:["party"], scary:3, group:"solo", difficulty:"Medium"},
+  {id:"witch", name:"Campus Witch", tagline:"A bent felt hat and a scarf you already own.", occasions:["party","work"], scary:3, group:"solo", difficulty:"Medium"},
+  {id:"mummy", name:"Toilet-Paper Mummy", tagline:"Torn paper strips over a white base layer.", occasions:["party","trick-or-treat"], scary:3, group:"solo", difficulty:"Easy"},
+  {id:"werewolf", name:"Werewolf Bite", tagline:"A worn hoodie and a painted werewolf bite.", occasions:["party"], scary:4, group:"solo", difficulty:"Hard"},
+  {id:"ghostbusters", name:"Ghostbuster Duo", tagline:"Matching homemade packs with glowing hoses.", occasions:["party"], scary:2, group:"pair", difficulty:"Medium"},
+  {id:"skeleton", name:"Dancing Skeleton", tagline:"Paper bones and glow dots over black clothes.", occasions:["party","work"], scary:4, group:"solo", difficulty:"Medium"},
+  {id:"pumpkin", name:"Pumpkin Trio", tagline:"Orange layers, triangle faces and curly stems.", occasions:["trick-or-treat","party"], scary:2, group:"group", difficulty:"Easy"},
+  {id:"zombie", name:"Neon Zombie", tagline:"A torn hoodie and neon-painted scratches.", occasions:["party","work"], scary:5, group:"solo", difficulty:"Hard"},
+  {id:"alien", name:"Tiny Alien Crew", tagline:"Silver shirts, painted eyes and wire-free antennae.", occasions:["work","party"], scary:1, group:"group", difficulty:"Easy"}
 ];
-const SCARY_LABELS = {1:"Friendly (1)",2:"Mild (2)",3:"Creepy (3)",4:"Haunted (4)",5:"Nightmare (5)"};
-const form = document.getElementById("form");
-const results = document.getElementById("results");
-const resultsTitle = document.getElementById("resultsTitle");
-const liveRegion = document.getElementById("live");
-const favCount = document.getElementById("favCount");
-let favs = new Set(JSON.parse(localStorage.getItem("costumeLabFavourites") || "[]"));
-
-function announce(msg){
-  liveRegion.textContent = "";
-  // small delay so consecutive messages with identical text are still announced
-  setTimeout(()=>{ liveRegion.textContent = msg; }, 30);
+const $=id=>document.getElementById(id);
+const results=$('results'), title=$('resultsTitle'), content=$('resultsContent'), hint=$('resultsHint'), saved=$('showFavs'), form=$('form'), scary=$('scary');
+const SCARY_LABELS=['','Friendly (1)','Mild (2)','Creepy (3)','Haunted (4)','Nightmare (5)'];
+const bookmark='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 4h12v16l-6-4-6 4z" stroke-linejoin="round"/></svg>';
+const art={
+ 'ghost-sheet':['#eee8dc','#755f49','M8 35V23a16 16 0 0 1 32 0v12l-5 4-5-4-6 4-6-4-5 4zM19 23h.1m9.9 0h.1'],
+ scarecrow:['#f2dfbd','#875e35','M7 23h34M13 23l3-12 7 3 8-4 4 13M14 25q0 15 10 15t10-15M20 29h.1m8 0h.1m-8 5h8'],
+ robot:['#dddedd','#575f60','M10 17h28v22H10zM24 17v-6m-3 0h6M5 24h5m28 0h5M17 26h.1m14 0h.1m-13 6h12'],
+ vampire:['#ecd8d5','#864239','M8 14q16 10 32 0l-3 21-13-5-13 5zM8 14l10 14m22-14L30 28M21 35l3 5 3-5'],
+ witch:['#e4dfe8','#655269','M6 36q18-5 36 0-3 7-18 7T6 36ZM12 35l8-24 10-6-3 10 9 20M16 29h17'],
+ mummy:['#ede5d7','#766652','M13 20q0-12 11-12t11 12v9q0 11-11 11t-11-11zM14 17l18-5M13 32l22-5M17 36l16-4M15 22h18M20 25h.1m8 0h.1'],
+ werewolf:['#e6d9d0','#795242','M9 12l11 8h8l11-8v15L24 40 9 27zM15 25l5 3m13-3-5 3m-7 5 3 3 3-3'],
+ ghostbusters:['#e2e9de','#54634f','M9 13h18v25H9zM13 17h10v9H13zM27 33q12 12 12-5V17m-3 0h6M15 32h5'],
+ skeleton:['#e9e7dd','#625e53','M13 20a11 11 0 0 1 22 0q0 7-5 10v7H18v-7q-5-3-5-10ZM19 22h.1m10 0h.1m-5 6h.1m-3 5v4m6-4v4'],
+ pumpkin:['#f3e2ce','#a25229','M23 15q1-7 7-7M24 17c-8-8-17-3-17 9s8 15 17 12c9 3 17-1 17-12s-9-17-17-9ZM24 17c-8 6-8 15 0 21 8-6 8-15 0-21Z'],
+ zombie:['#e1e7d9','#59684c','M12 17l7-7h15l4 9-4 19H14l-4-15zM14 20l5-3m-2 7h.1m13 0h.1m-10 8h10m-5-17 6-3'],
+ alien:['#dfebdf','#4e6d5b','M10 20c0-13 28-13 28 0 0 7-8 18-14 18S10 27 10 20ZM15 20q6 0 7 6-5 1-7-6Zm18 0q-6 0-7 6 5 1 7-6ZM22 32h4']};
+const icon=(d,view='0 0 48 48')=>`<svg aria-hidden="true" viewBox="${view}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const emptyIcon=`<div class="empty-study" aria-hidden="true">${icon('M8 18l16-6 16 6v19l-16 5-16-5zM8 18l16 6 16-6M24 24v18M17 15l15 6m1 9 4-1M16 7l2-2M31 4v4')}</div>`;
+const heroMarkup=`<section class="hero" aria-labelledby="heroTitle"><div class="hero-copy"><span class="eyebrow">The costume workshop</span><h2 id="heroTitle">Build a<br> <span>costume.</span></h2><p>Pick an occasion and a budget. Open a pattern to see what it takes to make it.</p><a href="#occasion" class="hero-link" data-setup>Choose your setup <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 650 380" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="room" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#151e19"/><stop offset=".54" stop-color="#39443a"/><stop offset="1" stop-color="#202b23"/></linearGradient>
+<radialGradient id="spot"><stop stop-color="#c1ab82" stop-opacity=".73"/><stop offset="1" stop-color="#72836c" stop-opacity="0"/></radialGradient>
+<linearGradient id="ceramic" x1=".18" y1="0" x2=".84" y2="1"><stop stop-color="#fff5e9"/><stop offset=".42" stop-color="#e5c89f"/><stop offset=".76" stop-color="#8f6f59"/><stop offset="1" stop-color="#f7d6ad"/></linearGradient>
+<linearGradient id="fold" x2="1" y2="1"><stop stop-color="#ffefdf"/><stop offset="1" stop-color="#684e3f"/></linearGradient>
+<linearGradient id="rim" x2="0" y2="1"><stop stop-color="#fff3e0"/><stop offset="1" stop-color="#514038"/></linearGradient>
+<filter id="shadow" x="-35%" y="-50%" width="170%" height="220%"><feDropShadow dx="0" dy="20" stdDeviation="16" flood-color="#131711" flood-opacity=".77"/></filter>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".66" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs><path fill="url(#room)" d="M0 0h650v380H0z"/><ellipse cx="346" cy="170" rx="340" ry="250" fill="url(#spot)"/><g fill="none" stroke="#ebdabc" stroke-opacity=".16"><circle cx="333" cy="182" r="157"/><circle cx="333" cy="182" r="129"/><path stroke-dasharray="3 6" d="M133 182h400M333 18v328"/><path d="M116 182h11m412 0h11M333 12v9m0 324v10"/></g><g class="hero-prop"><g transform="translate(2 -1) rotate(-8 325 195)" filter="url(#shadow)"><path d="M126 124q14-10 41-10c73-2 108 13 156 42 43-26 95-50 164-44q23 2 39 13c-6 26-18 57-39 93-21 37-55 56-88 47-34-9-48-36-76-51-26 13-43 42-76 51-34 9-64-8-87-42-20-30-31-65-34-99Z" fill="#574359" transform="translate(1 7)"/><path fill="url(#ceramic)" fill-rule="evenodd" stroke="url(#rim)" stroke-width="2" d="M126 124q14-10 41-10c73-2 108 13 156 42 43-26 95-50 164-44q23 2 39 13c-6 26-18 57-39 93-21 37-55 56-88 47-34-9-48-36-76-51-26 13-43 42-76 51-34 9-64-8-87-42-20-30-31-65-34-99Zm52 47c21-15 61-8 97 18-30 24-75 21-97-18Zm283-2c-20-14-61-5-97 21 28 22 74 19 97-21Z"/><path fill="url(#fold)" opacity=".86" d="M128 126c66-16 126-3 195 31 69-35 137-53 201-31-57 2-117 19-180 56l-21 31-16-31c-60-35-125-52-179-56Z"/><g fill="none" stroke="#74586f" stroke-opacity=".52" stroke-width="1.4"><path d="M150 133q7 59 42 94t72 15m232-109q-11 58-46 93t-72 16"/><path d="M177 170c23-16 64-9 98 18m90 0c31-25 75-34 97-20"/></g><g fill="none" stroke="#fff4e7" stroke-opacity=".73" stroke-width="1"><path d="M145 126c52-13 116 6 179 38 81-40 136-52 182-40"/><path d="M179 172c23 37 65 42 96 17m90 1c29 23 76 16 95-20"/></g></g></g><path fill="#b1a1dd" opacity=".14" filter="url(#grain)" d="M0 0h650v380H0z" style="mix-blend-mode:soft-light"/></svg><span class="print-label">01 / Masquerade</span></div></section>`;
+let presetFocus=null; let favs=new Set(), view='idle', previous='idle', lastIdeas=[], announcement;
+try{const stored=JSON.parse(localStorage.getItem('costumeLabFavourites')||'[]');if(Array.isArray(stored))favs=new Set(stored.filter(id=>COSTUMES.some(c=>c.id===id)));}catch{}
+function announce(message){clearTimeout(announcement);$('live').textContent='';announcement=setTimeout(()=>{$('live').textContent=message},35)}
+function updateLabels(){const p=(Number(scary.value)-1)/4;rangeWrap.style.setProperty('--fill',`${p*100}%`);rangeWrap.style.setProperty('--range-progress',p);scary.setAttribute('aria-valuetext',SCARY_LABELS[scary.value]);updateScaryText(SCARY_LABELS[scary.value]);$('favCount').textContent=favs.size;saved.setAttribute('aria-label',`Saved costumes (${favs.size})`);saved.setAttribute('aria-pressed',String(view==='saved'))}
+let scaryMotion=null,scaryLeaving=false;
+function updateScaryText(next){
+ const el=$('scaryLabel');if(el.dataset.value===next)return;
+ const previous=el.dataset.value;el.dataset.value=next;
+ if(scaryLeaving&&!motion.matches)return;
+ scaryMotion?.cancel();
+ if(!previous||motion.matches||!el.animate){el.textContent=next;return;}
+ scaryLeaving=true;
+ // Compress the outgoing readout, then resolve the new value in place.
+ const out=scaryMotion=el.animate([
+   {opacity:1,filter:'blur(0)',transform:'scale(1)'},
+   {opacity:.45,filter:'blur(2px) brightness(.68)',transform:'scale(.89)'}
+ ],{duration:75,easing:'ease-in',fill:'forwards'});
+ out.finished.then(()=>{if(scaryMotion!==out)return;scaryLeaving=false;el.textContent=el.dataset.value;out.cancel();
+   scaryMotion=el.animate([
+     {opacity:.45,filter:'blur(2px) brightness(.68)',transform:'scale(.89)'},
+     {opacity:1,filter:'blur(0)',transform:'scale(1)'}
+   ],{duration:125,easing:'cubic-bezier(.2,.82,.25,1)'});
+ }).catch(()=>{});
 }
-
-function updateLabels(){
-  const scaryInput = document.getElementById("scary");
-  scaryInput.setAttribute("aria-valuetext", SCARY_LABELS[scaryInput.value]);
-  document.getElementById("scaryLabel").textContent = SCARY_LABELS[scaryInput.value];
-  favCount.textContent = favs.size;
-  document.getElementById("showFavs").setAttribute("aria-label", "Show saved favourites (" + favs.size + " saved)");
-}
-document.getElementById("scary").addEventListener("input", updateLabels);
-
+scary.addEventListener('input',updateLabels);
 function generate(){
-  const occasion = document.getElementById("occasion").value;
-  const scary = Number(document.getElementById("scary").value);
-  const budget = document.getElementById("budget").value;
-  const group = document.getElementById("group").value;
-  const mats = [...document.querySelectorAll("#materials input:checked")].map(i=>i.value);
-  const scored = COSTUMES.map(c=>{
-    let s=0;
-    if(c.occasions.includes(occasion)) s+=3;
-    if(c.budget===budget) s+=3;
-    if(c.group===group) s+=3;
-    s+= Math.max(0, 5-Math.abs(c.scary-scary));
-    s+= c.needs.filter(n=>mats.includes(n)).length;
-    return {c,s};
-  }).sort((a,b)=>b.s-a.s).slice(0,3);
-  return scored.map(x=>x.c);
+ const occasion=$('occasion').value, level=Number(scary.value), bound=cap[$('budget').value], group=$('group').value, owned=checkedValues();
+ return COSTUMES.map(c=>{const [low,high]=total(c,owned),matches=c.group===group, onHand=guide[c.id].list.filter(line=>line[3]&&owned.includes(line[3])).length;
+ const score=(matches?14:c.group==='pair'&&group==='group'?3:0)+(c.occasions.includes(occasion)?8:0)+(high<bound?8:low<bound?3:-10)+5-Math.abs(c.scary-level)*2+Math.min(3,onHand)-(presetFocus==='quick'?workTime(c)[1]/7:0);
+ return {c,score};}).sort((a,b)=>b.score-a.score||workTime(a.c)[0]-workTime(b.c)[0]).slice(0,3).map(item=>item.c);
+}
+const platformWindow=$('desktopWindow'), workspace=$('workspace'), tray=$('viewport'), splitter=$('splitter'), side=$('plannerSide'), sideButton=$('toggleSide'), planner=$('showPlanner'), fullscreen=$('fullView');
+const narrow=matchMedia('(max-width:720px)'), motion=matchMedia('(prefers-reduced-motion: reduce)');
+const stateKey='costumeLab.desktop.v1';
+let layout={width:244,collapsed:false};let ghost=null, anims=[];let hasRendered=false;
+function openSetup(e){e.preventDefault();if(layout.collapsed&&!narrow.matches)setSide(false);const target=choiceButtons.get('occasion')||$('occasion');target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',behavior:motion.matches?'instant':'smooth'});}
+document.querySelector('.skip').addEventListener('click',openSetup);
+const checkedValues=()=>[...form.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);
+function saveState(){try{localStorage.setItem(stateKey,JSON.stringify({layout,view,previous,presetFocus,occasion:$('occasion').value,scary:scary.value,budget:$('budget').value,group:$('group').value,materials:checkedValues(),ideas:lastIdeas.map(x=>x.id)}));}catch{}}
+function setSide(collapsed,persist=true){layout.collapsed=collapsed;const effective=collapsed&&!narrow.matches;side.hidden=effective;splitter.hidden=effective;platformWindow.style.setProperty('--side-width',effective?'0px':`${layout.width}px`);platformWindow.classList.toggle('is-collapsed',effective);sideButton.setAttribute('aria-expanded',String(!effective));sideButton.setAttribute('aria-label',effective?'Show setup sidebar':'Hide setup sidebar');sideButton.title=effective?'Show setup sidebar':'Hide setup sidebar';splitter.setAttribute('aria-valuenow',layout.width);if(persist)saveState();}
+function setWidth(number,persist=true){layout.width=Math.max(220,Math.min(260,Math.round(number)));setSide(false,persist);}
+sideButton.addEventListener('click',()=>setSide(!layout.collapsed));narrow.addEventListener('change',()=>setSide(layout.collapsed,false));
+let drag=null;
+splitter.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;drag={id:e.pointerId,x:e.clientX,width:layout.width};splitter.setPointerCapture(e.pointerId);platformWindow.classList.add('resizing');e.preventDefault();});
+splitter.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId)setWidth(drag.width+e.clientX-drag.x,false);});
+function stopDrag(e){if(drag?.id!==e.pointerId)return;drag=null;platformWindow.classList.remove('resizing');saveState();}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])splitter.addEventListener(type,stopDrag);
+splitter.addEventListener('keydown',e=>{const w={ArrowLeft:layout.width-4,ArrowRight:layout.width+4,Home:220,End:260}[e.key];if(w===undefined)return;e.preventDefault();setWidth(w);});
+fullscreen.hidden=!(document.fullscreenEnabled&&platformWindow.requestFullscreen);
+fullscreen.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await platformWindow.requestFullscreen();}catch{announce('Full screen is unavailable in this browser.');}});
+document.addEventListener('fullscreenchange',()=>{const label=document.fullscreenElement?'Exit full screen':'Enter full screen';fullscreen.setAttribute('aria-label',label);fullscreen.title=label;});
+form.addEventListener('input',saveState);form.addEventListener('change',saveState);
+planner.addEventListener('click',()=>{const next=lastIdeas.length?'ideas':'idle';if(view!==next)show(next);});
+// Solve the damped spring at 240 Hz, then play the sampled positions as WAAPI keyframes.
+// A slower presentation clock preserves the spring's damping ratio and lets the depth read.
+function spring(mass,stiffness,damping,clock){
+  const frames=[0], dt=1/240;
+  let x=0,v=0;
+  for(let i=1;i<=240;i++){
+    v+=(stiffness*(1-x)-damping*v)/mass*dt; x+=v*dt;
+    if(i%2===0){frames.push(x);if(i>=36&&Math.abs(1-x)<.002&&Math.abs(v)<.055){break;}}
+  }
+  frames[frames.length-1]=1;
+  return {frames, duration:(frames.length-1)*1000/120*clock};
+}
+const lift=spring(1,300,34,3.12), recess=spring(1,260,32,2.52);
+const mix=(a,b,t)=>a+(b-a)*t, unit=x=>Math.max(0,Math.min(1,x));
+const blend=(t,a,b)=>{const u=unit((t-a)/(b-a));return u*u*(3-2*u);};
+function clearMotion(){for(const a of anims)a.cancel();anims=[];ghost?.remove();ghost=null;delete tray.dataset.animating;}
+motion.addEventListener('change',clearMotion);
+function stageClone(){
+  const snapshot=content.cloneNode(true), ids=new Map(); snapshot.removeAttribute('id');
+  for(const node of snapshot.querySelectorAll('[id]')){ids.set(node.id,`leaving-${node.id}`);node.id=ids.get(node.id);}
+  for(const node of snapshot.querySelectorAll('*'))for(const attr of [...node.attributes]){
+    if(attr.value.includes('url(#'))node.setAttribute(attr.name,attr.value.replace(/url\(#([^)]*)\)/g,(all,id)=>ids.has(id)?`url(#${ids.get(id)})`:all));
+  }
+  snapshot.classList.add('ghost');snapshot.setAttribute('aria-hidden','true');snapshot.inert=true;
+  return snapshot;
+}
+function animateViews(snapshot,direction){
+  if(!snapshot)return;ghost=snapshot;tray.append(snapshot);tray.dataset.animating='';
+  const frame=(model,fn)=>model.frames.map((x,i)=>fn(x,i/(model.frames.length-1)));
+  const d=narrow.matches?0:direction*13;
+  const behind=frame(recess,(x,t)=>({
+    transform:`translate(${-d*x}px,${-16*x}px) scale(${mix(1,.946,x)})`,
+    opacity:1-blend(t,.10,.85),
+    filter:`blur(${mix(0,9,unit(x))}px) brightness(${mix(1,.68,unit(x))}) saturate(${mix(1,.72,unit(x))})`
+  }));
+  const front=frame(lift,(x,t)=>({
+    transform:`translate(${d*(1-x)}px,${26*(1-x)}px) scale(${mix(.952,1,x)})`,
+    opacity:blend(t,0,.50)
+  }));
+  const play=(node,frames,time,delay=0)=>node.animate(frames,{duration:time,delay,easing:'linear',fill:'both'});
+  anims=[play(snapshot,behind,recess.duration),play(content,front,lift.duration,55)];
+  const current=anims;
+  Promise.all(current.map(a=>a.finished)).then(()=>{if(current===anims)clearMotion();}).catch(()=>{});
+}
+const nav=planner.parentElement, pill=document.createElement('span');
+pill.className='nav-highlight';pill.setAttribute('aria-hidden','true');nav.prepend(pill);
+const placePill=()=>{const b=view==='saved'?saved:planner;pill.style.setProperty('--pill-w',`${b.offsetWidth}px`);pill.style.setProperty('--pill-x',`${b.offsetLeft}px`);};
+function updatePill(animate){
+  const before=pill.getBoundingClientRect(), root=nav.getBoundingClientRect();
+  for(const a of pill.getAnimations?.()||[])a.cancel();placePill();
+  if(!animate||motion.matches||!pill.animate||!before.width)return;
+  const to=pill.getBoundingClientRect();
+  if(Math.abs(before.left-to.left)<.5&&Math.abs(before.width-to.width)<.5)return;
+  pill.animate([{transformOrigin:'left center',transform:`translateX(${before.left-root.left-nav.clientLeft}px) scaleX(${before.width/to.width})`},{transformOrigin:'left center',transform:`translateX(${to.left-root.left-nav.clientLeft}px) scaleX(1)`}],{duration:245,easing:'cubic-bezier(.22,.72,.25,1)'});
+}
+if(window.ResizeObserver){const ro=new ResizeObserver(placePill);ro.observe(planner);ro.observe(saved);}else window.addEventListener('resize',placePill);
+motion.addEventListener('change',()=>updatePill(false));
+function focusStage(){title.focus({preventScroll:true});if(narrow.matches){if(title.getBoundingClientRect().top<110||title.getBoundingClientRect().top>innerHeight*.6)title.scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'});}else if(workspace.scrollTop)workspace.scrollTop=0;}
+function show(next,focus=true,animate=true){closePopup({instant:true});clearMotion();const snapshot=hasRendered&&animate&&!motion.matches&&typeof content.animate==='function'?stageClone():null;const direction=next==='saved'||view==='idle'?1:-1;view=next;results.setAttribute('aria-busy','true');const ideas=view==='saved'?COSTUMES.filter(c=>favs.has(c.id)):view==='ideas'?lastIdeas:view==='library'?COSTUMES:[];
+ title.textContent=view==='saved'?'Saved costumes':view==='library'?'Pattern library':view==='ideas'?'Your three ideas':'Costume planner';
+ hint.textContent=view==='saved'?'Build guides and progress, saved on this device.':view==='library'?'Twelve costumes, each with a materials list and a step-by-step build.':view==='ideas'?'Compare active build time, estimated materials and fit.':'Find a look you can build with what you already have.';
+ $('viewStatus').lastElementChild.textContent=view==='saved'?`${favs.size} saved`:view==='ideas'?`${ideas.length} suggestions`:`${COSTUMES.length} patterns`;
+ content.innerHTML=renderStage(ideas);
+ hasRendered=true;planner.setAttribute('aria-pressed',String(view!=='saved'));results.setAttribute('aria-busy','false');updateLabels();if(focus)focusStage();updatePill(!!snapshot);animateViews(snapshot,direction);
+ if(snapshot) content.querySelectorAll('.idea').forEach((item,i)=>item.animate([{opacity:0,transform:'translateY(13px)'},{opacity:1,transform:'none'}],{duration:415,delay:115+i*85,easing:detailEase,fill:'backwards'}));
+ syncChoices();saveState();
+}
+function restore(){let data={};try{data=JSON.parse(localStorage.getItem(stateKey)||'{}')||{};}catch{}
+ if(Number.isFinite(data.layout?.width))layout.width=Math.max(220,Math.min(260,Math.round(data.layout.width)));layout.collapsed=data.layout?.collapsed===true;setSide(layout.collapsed,false);
+ for(const n of ['occasion','budget','group']){const s=$(n);if([...s.options].some(o=>o.value===data[n]))s.value=data[n];}
+ if(typeof data.scary==='string'&&/^[1-5]$/.test(data.scary))scary.value=data.scary;
+ if(Array.isArray(data.materials))for(const el of form.querySelectorAll('input[type=checkbox]'))el.checked=data.materials.includes(el.value);
+ presetFocus=data.presetFocus==='quick'?'quick':null;if(Array.isArray(data.ideas)&&data.ideas.length)lastIdeas=generate();
+ previous=lastIdeas.length?'ideas':'idle';show(['saved','library'].includes(data.view)?data.view:previous,false,false);
 }
 
-function cardHtml(c){
-  const fav = favs.has(c.id);
-  const needs = c.needs.length ? c.needs.join(", ") : "none needed";
-  return `<div class="card suggest">
-    <h3>${c.name} ${fav?'<span class="fav" aria-hidden="true">★</span>':''}${fav?'<span class="sr-only">(saved to favourites)</span>':''}</h3>
-    <p class="tagline">${c.tagline}</p>
-    <div class="meta"><span class="pill">Spooky ${c.scary}/5</span><span class="pill">${c.difficulty}</span><span class="pill">${c.timeMins} min</span><span class="pill">${c.budget}</span><span class="pill">needs: ${needs}</span></div>
-    <ol>${c.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
-    <div class="actions"><button type="button" data-fav="${c.id}" aria-pressed="${fav}">${fav?"Saved ★":"Save"}</button><button type="button" class="secondary" data-list="${c.id}">Checklist ⬇</button></div>
-  </div>`;
+form.addEventListener('reset',()=>{requestAnimationFrame(()=>{presetFocus=null;lastIdeas=[];previous='idle';$('occasionError').textContent='';$('occasion').removeAttribute('aria-invalid');show('idle',false);announce('Setup reset.');});});
+form.addEventListener('submit',e=>{e.preventDefault();if(!$('occasion').value){$('occasionError').textContent='Choose an occasion before continuing.';$('occasion').setAttribute('aria-invalid','true');(choiceButtons.get('occasion')||$('occasion')).focus();return;}$('occasionError').textContent='';$('occasion').removeAttribute('aria-invalid');lastIdeas=generate();previous='ideas';show('ideas');announce(`Three costume ideas. First idea: ${lastIdeas[0].name}.`);});
+saved.addEventListener('click',()=>{if(view==='saved') return;show('saved');announce(favs.size?`${favs.size} saved costumes.`:'No costumes saved yet.');});
+form.addEventListener('change',()=>{presetFocus=null;if(view==='ideas'){lastIdeas=generate();show('ideas',false,false);}else if(guideVisible())saveState();else show(view,false,false);});
+content.addEventListener('click',e=>{
+ const more=e.target.closest('.card-more');if(more){openCardContext(more);return;}
+ if(e.target.closest('[data-setup]')){openSetup(e);return;}
+ const action=e.target.closest('[data-action]')?.dataset.action;
+ if(action){show(action==='library'?'library':previous);return;}
+ const preset=presets.find(p=>p.id===e.target.closest('[data-preset]')?.dataset.preset);
+ if(preset){presetFocus=preset.id;for(const k of ['occasion','budget','group','scary'])$(k).value=preset[k];form.requestSubmit();return;}
+ const article=e.target.closest('[data-costume]');
+ if(article&&!e.target.closest('[data-fav]')){guideOpen(article.dataset.costume,article,article.querySelector('[data-guide]'));return;}
+  const btn=e.target.closest('[data-fav]');if(!btn)return;const id=btn.dataset.fav,c=COSTUMES.find(x=>x.id===id);if(!c)return;
+  const was=favs.has(id);if(was)favs.delete(id);else favs.add(id);let persisted=true;
+  try{localStorage.setItem('costumeLabFavourites',JSON.stringify([...favs]));}catch{persisted=false;}
+  if(view==='saved'&&was){const item=btn.closest('article'), next=item.nextElementSibling||item.previousElementSibling;if(next){removeSavedCard(item);next.querySelector('[data-fav]').focus();updateLabels();$('viewStatus').lastElementChild.textContent=`${favs.size} saved`;}else show('saved',true,true);}
+  else{btn.setAttribute('aria-pressed',String(!was));btn.title=was?'Save to favourites':'Remove from favourites';updateLabels();}
+  announce(c.name+(was?' removed from favourites.':' saved to favourites.')+(persisted?'':' Change only applies until you close this page.'));
+});
+// Keep the native range and its keyboard/touch handling; animate only its visual track.
+const rangeWrap=scary.parentElement;
+const choiceButtons=new Map();
+const choiceIcon=icon('M6 9l6 6 6-6','0 0 24 24');
+const popup=document.createElement('div');
+popup.id='contextSheet';popup.className='context-sheet';popup.hidden=true;popup.setAttribute('role','menu');
+if(typeof popup.showPopover==='function')popup.setAttribute('popover','manual');
+platformWindow.append(popup);
+let sheet=null,popupAnimation=null,letterBuffer='',letterTimer;
+const popupTiming={duration:245,easing:'cubic-bezier(.22,.72,.25,1)',fill:'both'};
+function hidePopup(){popupAnimation?.cancel();popupAnimation=null;if(typeof popup.hidePopover==='function'&&popup.matches(':popover-open'))popup.hidePopover();popup.hidden=true;popup.inert=true;popup.replaceChildren();}
+function closePopup({focus=false,instant=false}={}){
+ if(!sheet){if(instant)hidePopup();return;}
+ const {anchor}=sheet;sheet=null;letterBuffer='';clearTimeout(letterTimer);anchor.setAttribute('aria-expanded','false');
+ if((focus||popup.contains(document.activeElement))&&anchor.isConnected)anchor.focus({preventScroll:true});
+ const {opacity,transform}=getComputedStyle(popup);popup.inert=true;popupAnimation?.cancel();
+ if(instant||motion.matches||!popup.animate){hidePopup();return;}
+ const a=popupAnimation=popup.animate([{opacity,transform},{opacity:0,transform:'translateY(var(--nudge)) scale(.97)'}],{...popupTiming,duration:175});
+ a.finished.then(()=>{if(a===popupAnimation&&!sheet)hidePopup();}).catch(()=>{});
+}
+function pinPopup(){if(!sheet)return;const {anchor,point,wide}=sheet;if(!anchor.isConnected){closePopup({instant:true});return;}const rect=anchor.getBoundingClientRect(),win=platformWindow.getBoundingClientRect();
+ const topLimit=platformWindow.querySelector('.titlebar').getBoundingClientRect().bottom+4;
+ if(rect.bottom<topLimit||rect.top>Math.min(win.bottom,innerHeight)){closePopup({instant:true});return;}
+ const gap=7,pad=8,bottom=innerHeight-pad,top=point?.y??rect.bottom,upper=point?.y??rect.top;
+ popup.style.minWidth=`${Math.max(164,wide?rect.width:0)}px`;popup.style.maxHeight='';
+ const desired=popup.offsetHeight,below=bottom-top-gap,above=upper-topLimit-gap;
+ const up=desired>below&&above>below;const space=up?above:below;
+ popup.style.maxHeight=`${Math.max(46,space)}px`;
+ const w=popup.offsetWidth,h=popup.offsetHeight,x=point?.x??(wide?rect.left:rect.right-w);
+ const left=Math.max(pad,Math.min(x,innerWidth-w-pad)), y=Math.max(pad,Math.min(up?upper-h-gap:top+gap,bottom-h));
+ Object.assign(popup.style,{left:`${left}px`,top:`${y}px`,transformOrigin:`${wide?'14px':'calc(100% - 16px)'} ${up?'bottom':'top'}`});
+ popup.style.setProperty('--nudge',up?'5px':'-5px');
+}
+function openPopup(anchor,items,label,{point=null,wide=false,focusIndex=0}={}){
+ if(sheet?.anchor===anchor&&!point){closePopup({focus:true});return;}
+ closePopup({instant:true});sheet={anchor,point,wide};
+ popup.setAttribute('aria-label',label);anchor.setAttribute('aria-expanded','true');popup.inert=false;popup.hidden=false;
+ for(const item of items){const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.setAttribute('role',item.radio?'menuitemradio':'menuitem');if(item.radio){b.setAttribute('aria-checked',String(item.selected));const mark=document.createElement('span');mark.className='choice-mark';mark.setAttribute('aria-hidden','true');mark.textContent=item.selected?'✓':'';b.append(mark);}else if(item.icon)b.innerHTML=item.icon;
+   const label=document.createElement('span');label.textContent=item.label;b.append(label);b.addEventListener('click',()=>{closePopup({focus:true});item.act();});popup.append(b);
+ }
+ if(typeof popup.showPopover==='function')popup.showPopover();pinPopup();if(!sheet)return;
+ if(!motion.matches&&popup.animate){const a=popupAnimation=popup.animate([{opacity:0,transform:'translateY(var(--nudge)) scale(.965)'},{opacity:1,transform:'none'}],popupTiming);a.finished.then(()=>{if(popupAnimation===a){a.cancel();popupAnimation=null;}}).catch(()=>{});}
+ const buttons=[...popup.children];(buttons[focusIndex<0?buttons.length-1:focusIndex]||buttons[0])?.focus({preventScroll:true});
+}
+popup.addEventListener('keydown',e=>{if(!sheet)return;const list=[...popup.children],index=list.indexOf(document.activeElement);
+ if(e.key==='Escape'){e.preventDefault();closePopup({focus:true});return;}if(e.key==='Tab'){closePopup({focus:true});return;}
+ const target={ArrowDown:(index+1)%list.length,ArrowUp:(index+list.length-1)%list.length,Home:0,End:list.length-1}[e.key];
+ if(target!==undefined){e.preventDefault();list[target].focus();return;}
+ if(/^[\p{L}\p{N}]$/u.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){letterBuffer+=e.key.toLowerCase();clearTimeout(letterTimer);letterTimer=setTimeout(()=>{letterBuffer='';},450);const found=list.find(b=>b.lastElementChild.textContent.toLowerCase().startsWith(letterBuffer));if(found){e.preventDefault();found.focus();}}
+});
+document.addEventListener('pointerdown',e=>{if(sheet&&!popup.contains(e.target)&&!sheet.anchor.contains(e.target))closePopup();});
+window.addEventListener('resize',()=>{if(sheet)closePopup({instant:true});});
+document.addEventListener('scroll',e=>{if(sheet&&e.target!==popup)closePopup({instant:true});},true);
+document.addEventListener('fullscreenchange',()=>closePopup({instant:true}));
+motion.addEventListener('change',()=>{closePopup({instant:true});if(!motion.matches)return;clearMotion();for(const a of content.getAnimations({subtree:true}))a.finish();for(const copy of platformWindow.querySelectorAll('.leaving-card'))copy.remove();});
+function configureChoices(){for(const name of ['occasion','budget','group']){const select=$(name),label=form.querySelector(`label[for="${name}"]`),button=document.createElement('button');
+ button.type='button';button.id=`${name}Button`;button.className='choice-btn';button.setAttribute('aria-haspopup','menu');button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',popup.id);button.innerHTML=`<span></span>${choiceIcon}`;
+ if(select.hasAttribute('aria-describedby'))button.setAttribute('aria-describedby',select.getAttribute('aria-describedby'));
+ select.insertAdjacentElement('afterend',button);select.hidden=true;label.htmlFor=button.id;choiceButtons.set(name,button);
+ const open=()=>{const opts=[...select.options];openPopup(button,opts.map(o=>({label:o.textContent,radio:true,selected:o.selected,act:()=>{select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));syncChoices();}})),label.textContent,{wide:true,focusIndex:select.selectedIndex});};
+ button.addEventListener('click',open);button.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open();}});
+ }}
+function syncChoices(){for(const [id,button] of choiceButtons){const select=$(id),value=select.selectedOptions[0]?.textContent||'Choose';button.firstElementChild.textContent=value;button.setAttribute('aria-label',`${button.labels[0]?.textContent||id}: ${value}`);}}
+function openCardContext(btn,point=null,last=false){const article=btn.closest('article'),bookmarkBtn=article.querySelector('[data-fav]'),id=bookmarkBtn.dataset.fav,name=article.querySelector('h3').textContent;
+ openPopup(btn,[{label:favs.has(id)?'Remove from Saved':'Save costume',icon:bookmark,act:()=>bookmarkBtn.click()},
+ {label:'Open build guide',icon:guideArrow,act:()=>guideOpen(id,article,btn)}],`Actions for ${name}`,{point,focusIndex:last?-1:0});
+}
+const detailEase='cubic-bezier(.22,.82,.24,1)';
+function removeSavedCard(item){const others=[...item.parentElement.children].filter(x=>x!==item),r=item.getBoundingClientRect(),before=others.map(node=>[node,node.getBoundingClientRect()]);
+ const animate=!motion.matches&&!!item.animate&&!tray.hasAttribute('data-animating');
+ if(animate){const copy=item.cloneNode(true);copy.classList.add('leaving-card');copy.setAttribute('aria-hidden','true');copy.inert=true;Object.assign(copy.style,{top:`${r.top}px`,left:`${r.left}px`,width:`${r.width}px`,height:`${r.height}px`,display:getComputedStyle(item).display,gridTemplateColumns:getComputedStyle(item).gridTemplateColumns});platformWindow.append(copy);const a=copy.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'translateY(7px) scale(.975)'}],{duration:270,easing:detailEase,fill:'both'});a.finished.then(()=>copy.remove()).catch(()=>copy.remove());}
+ item.remove();if(!animate)return;
+ for(const [node,old] of before){const r=node.getBoundingClientRect(),dx=old.left-r.left,dy=old.top-r.top;if(dx||dy)node.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:380,easing:detailEase});}
+}
+content.addEventListener('contextmenu',e=>{if(e.target.closest('button,summary,a'))return;const btn=e.target.closest('.idea')?.querySelector('.card-more');if(btn){e.preventDefault();openCardContext(btn,{x:e.clientX,y:e.clientY});}});
+content.addEventListener('keydown',e=>{const b=e.target.closest('.card-more');if(b&&['ArrowDown','ArrowUp','ContextMenu'].includes(e.key)){e.preventDefault();openCardContext(b,null,e.key==='ArrowUp');}});
+// Materials: [item and quantity, low EUR, high EUR, setup key, note]. Time is active work per full look.
+const guide = {
+'ghost-sheet':{hook:'A ghost you can actually see out of',reuse:'Use a spare sheet or pale pillowcase instead of buying fabric.',list:[['Old white sheet or pale fabric, about 1 × 1.5 m',3,9,'fabric','Reuse any lightweight cloth.'],['Dark felt or cloth, 1 A4 piece',1,3,'','An old dark T-shirt works too.'],['Clips or sew-on fasteners, 4',1,4,'','Use clips you already have.']],steps:[['Fit the drape', 'Drape the sheet over your shoulders like a cape, not over your head. Chalk-mark a hem above the knee, take it off, then trim it.','10–15 min'],['Make the ghost face','Cut two eyes and a mouth from dark felt. Arrange them on the chest so the graphic reads as a face from across a room.','10–15 min'],['Attach what you cut','Stitch the shapes on or use removable fabric tape. Clip the drape to the shoulders of a light top; leave your neck clear.','10–15 min'],['Do a walking test','Try stairs, sit down and check that the sheet stays clear of your feet. Wear a white hat if you want a pale hood effect without covering your eyes.','5–10 min']]},
+scarecrow:{hook:'A no-sew layer over flannel and denim',reuse:'An old flannel and a cereal box take care of most of this look.',list:[['Flannel and jeans, 1 outfit',0,0,'','Use a wardrobe base; not included in spend.'],['Fabric scraps or craft felt, 2–3 squares',2,6,'fabric','Cut up an old tote or shirt.'],['Raffia or paper ribbon, 1 bundle',2,5,'','Twist strips of a brown paper bag instead.'],['Removable fabric tape, 1 roll',2,5,'','Or tack patches on with thread.']],steps:[['Lay out the outfit','Put a flannel over a plain tee and jeans. Place one patch on the shirt pocket and one on the knee; choose two earthy colours.','10–15 min'],['Make the ragged patches','Cut 6–10 cm shapes, rough up the edges and tape them to the outside of the clothes. Keep tape away from delicate fabrics.','10–20 min'],['Tie short tufts','Bundle a few short strands and tie them in the middle. Slip one onto each cuff and, if you have one, onto a straw hat.','15–20 min'],['Check for snags','Roll your wrists and sit down. Shorten any strands that snag on sleeves or reach your palms.','5–10 min']]},
+robot:{hook:'A lightweight cardboard chest plate, no soldering',reuse:'Save a delivery box and use bottle caps as controls.',list:[['Corrugated cardboard, 1 medium box',0,4,'cardboard','Ask for a spare box before buying.'],['Foil or silver paper, enough for 2 panels',2,6,'','Silver gift paper also works.'],['Wide tape and soft ribbon, 1 roll each',4,10,'','Use ribbon you can tie and remove easily.'],['Battery clip light (optional), 1',2,8,'glow','Skip this if you want a lower-cost build.']],steps:[['Fit two flat panels','Hold cardboard against your torso and mark the top, bottom and width. Cut two panels no wider than your shoulders and round the corners.','15–25 min'],['Wrap and finish','Lay the foil shiny-side out. Fold the edges around the panels and tape them on the back. Cushion any scratchy corners with extra tape.','20–30 min'],['Mount the controls','Add three bottle caps or circles of card with double-sided tape. Label them with a marker; clip a low-heat battery light on if you have one.','15–25 min'],['Tie on and test','Join the panels with wide shoulder loops and loosely tie the sides. Check that you can reach forward, sit and take the costume off yourself.','10–20 min']]},
+vampire:{hook:'A wardrobe build with one sharp red detail',reuse:'A dark shirt and borrowed red scarf replace a new outfit.',list:[['Dark shirt and trousers, 1 outfit',0,0,'','Use items you own.'],['Red scarf or ribbon, 1',2,7,'','Borrow one or use a wide red fabric strip.'],['Cosmetic face paint and lip colour, 1 set',4,12,'makeup','Use only skin-safe products you already tolerate.'],['Card and soft cord for a badge',1,4,'cardboard','A cereal box is plenty.']],steps:[['Build the silhouette','Button a dark shirt and put the scarf around your collar, with the ends left loose. A dark jacket adds shape without a new purchase.','8–12 min'],['Make the medallion','Cut a card oval no wider than your palm. Cover it in gold paper or colour it, then clip it onto the scarf rather than wearing a tight cord.','10–18 min'],['Add stage makeup','Follow the product’s patch-test instructions ahead of time. Apply a soft pale highlight to cheeks and red at the lips. Keep paint clear of eyes unless rated for that area.','12–25 min'],['Check in indoor light','Take a test photo. Blot the colour before eating and bring the remover recommended for your product.','5–10 min']]},
+witch:{hook:'A pop-up hat for a campus-friendly outfit',reuse:'Use an existing scarf and skip the printer by handwriting a few cards.',list:[['Black felt or heavy craft paper, 2 A3 sheets',3,9,'fabric','Choose paper for the quick build.'],['Tape and a headband, 1 each',2,6,'','Reuse a headband or clip the hat to hair.'],['Scarf and label paper, 1 each',0,4,'','Use a scarf you own and scrap paper.']],steps:[['Shape the crown','Roll one sheet into a cone. Temporarily clip the seam to check its shape, then tape the overlap from inside.','12–18 min'],['Cut the brim','Trace a circle on the second sheet. Mark a smaller circle to match the base of the cone, then cut tabs to tape it on from below.','15–25 min'],['Keep the hat wearable','Tape the underside smooth and attach it to a headband. Check door clearance and take the hat off if it blocks anyone’s view.','10–15 min'],['Make the small props','Handwrite three short spell cards from scrap paper. Fold them into the scarf pocket or clip them to the outfit so nothing needs to be carried.','8–17 min']]},
+mummy:{hook:'Loose paper strips, with the head and hands free',reuse:'Cut an old pale T-shirt into strips for a version that lasts longer.',list:[['Pale top and trousers, 1 outfit',0,0,'','Use a base you can pin or tape to comfortably.'],['Crepe paper, 1–2 rolls',2,6,'','Toilet paper also works indoors but tears easily.'],['Masking tape, 1 roll',2,4,'','Attach to clothes only.']],steps:[['Prepare your strips','Cut or tear 10–14 short strips. Vary the lengths; keep everything short enough not to trail on the ground.','5–10 min'],['Work on a flat surface','Lay the top on a table and tape strips diagonally to the outside. Leave gaps at elbows and armpits. Do the same on the trousers.','10–16 min'],['Weather the edges','Lightly shade the loose strip ends with a grey pencil or marker and let them dry before dressing. Keep strips off the head and neck.','5–10 min'],['Check movement','Put on the layers and bend your knees and elbows. Replace any strip that pulls or wraps around a joint. Pack one pre-cut spare.','5–9 min']]},
+werewolf:{hook:'A felt-and-fur look without anything sharp',reuse:'Use a worn hoodie as the base, with safety pins secured from the inside.',list:[['Old hoodie or flannel, 1',0,0,'','Use something you don’t mind altering.'],['Brown felt or faux-fur scraps, 2 pieces',4,12,'fabric','Fuzzy fabric scraps work for the cuffs.'],['Headband and fabric tape, 1 each',3,8,'','Attach the ears to a band rather than the hood.'],['Cosmetic eyebrow pencil, 1',2,8,'makeup','Optional if you want only ears and cuffs.']],steps:[['Cut four soft ear shapes','Cut rounded felt triangles in pairs. Tape or stitch each pair together, leaving a tab at the bottom.','15–25 min'],['Make the headband','Wrap the tabs around the headband and secure them underneath. Put it on and adjust spacing so it doesn’t press the ears.','10–20 min'],['Trim the cuffs','Cut short strips of faux fur, then tack them to the outside of the cuffs and collar. Keep the fur away from your mouth.','20–30 min'],['Add colour and fit','Use a cosmetic pencil for soft brow and cheek shading if you like. Test the ears, cuff clearance and your hood before heading out.','10–15 min']]},
+ghostbusters:{hook:'Two matching cardboard packs you can put down',reuse:'Start with two small boxes, caps and clothes you both own.',list:[['Small cartons, 2',0,6,'cardboard','A pair of similar boxes gives a matching look.'],['Black paper or acrylic paint, 1 pack',4,10,'','Paint needs drying time; paper is faster.'],['Soft straps and tape, enough for 2 packs',5,12,'','Use old backpack straps if available.'],['Flexible foam tubes, 2',4,8,'','Decorative only; no wiring needed.'],['Clip lights (optional), 2',2,8,'glow','Skip them for an unlit look.'],['Paper or printed labels, 1 sheet',0,3,'print','Write them by hand if you don’t have a printer.']],steps:[['Size and clad both packs','Trim the boxes so they fit between the shoulder blades and end above the waist. Wrap in black paper or paint, and dry fully if you paint.','25–40 min'],['Match the controls','Cut matching paper circles and stick them to both packs. Tape foam tubes in short loops so no sections hang out.','20–35 min'],['Attach soft straps','Tape straps around the box rather than just onto the surface. Fit each person separately and keep bags light.','20–35 min'],['Label and test together','Add two name badges. Check doors, chairs and the distance between you when moving. Take packs off before sitting in tight spaces.','15–20 min']]},
+skeleton:{hook:'A big graphic silhouette cut from ordinary card',reuse:'Use your dark clothes and hand-trace the bones to skip printing.',list:[['Black top and trousers, 1 outfit',0,0,'','Plain black clothing creates the silhouette.'],['White card, 4–6 sheets',2,6,'cardboard','Use white print paper for a one-night build.'],['Removable fabric tape, 1 roll',2,6,'','Stitch felt shapes for a reusable version.'],['Reflective or glow dots (optional), 1 sheet',2,6,'glow','They are not a substitute for visibility gear.']],steps:[['Make a paper template','Lay out the clothes and sketch one simple rib on paper. Mirror it four or five times. Mark straight strips for the arms and legs.','15–25 min'],['Cut and place the bones','Use the template to cut card shapes. Lay all the pieces out first, then space pairs evenly from the centre line.','20–30 min'],['Attach in segments','Tape each shape in the middle and at the ends. Leave elbows and knees as gaps rather than placing stiff card across joints.','15–25 min'],['Take a test photo','Try a dance step, sit, and look at the costume in low light. Reattach any lifting card and add optional glow dots.','5–10 min']]},
+pumpkin:{hook:'Three coordinated looks cut from one shared template',reuse:'Start with orange tops or borrow them; share one packet of felt.',list:[['Orange tops for 3',0,0,'','Use or borrow tops; new clothing not included.'],['Black felt, 3 A4 pieces',3,8,'fabric','Black fabric scraps work too.'],['Green craft paper, 2 A4 pieces',1,4,'','Use strips of spare wrapping paper.'],['Tape and 3 bands or clips',3,9,'','Use what you have before buying.']],steps:[['Make one face template','Sketch two eyes and a mouth on paper. Give each person a different mouth shape; trace the shared eyes onto felt.','10–15 min'],['Cut three sets of shapes','Cut all pieces assembly-line style and lay each set on its top. Fix them with fabric-safe tape or a few temporary stitches.','15–25 min'],['Build the stems','Roll short green paper strips and secure them to headbands or hair clips. Keep them short enough to go through doors and sit in a car.','15–25 min'],['Line up and adjust','Check the faces are readable from a distance and nothing peels when the tops stretch. Label the inside if you need to tell them apart.','5–10 min']]},
+zombie:{hook:'A removable distressed layer over everyday clothes',reuse:'Distress an old overshirt instead of cutting anything you want to keep.',list:[['Old hoodie or overshirt, 1',0,0,'','Use a layer you can wash separately.'],['Skin-safe neon makeup, 1–2 colours',4,14,'makeup','Follow the packaging; craft paint is not safe on skin.'],['Scrap fabric and safety pins',2,7,'fabric','Tack fabric on with thread if preferred.'],['Clip-on light (optional), 1',2,7,'glow','Only low-heat battery lights.']],steps:[['Distress off-body','Lay the old layer on cardboard. Cut a few short notches along the bottom, not near the zip, cuffs or areas that can snag.','15–25 min'],['Add the contrast patches','Cut 2–3 rough patches and attach them on the outside with thread or fully closed pins. Use neon fabric or marker on fabric only.','15–25 min'],['Apply the colour','Follow patch-test directions ahead of time, then use cosmetic colour on cheeks only as allowed by the label. Bring the right remover.','15–25 min'],['Make sure it travels','Sit and walk in the outfit. Remove any threads at shoe height. Use the optional light on the jacket, not against skin.','5–15 min']]},
+alien:{hook:'Three matching headbands with soft foam antennae',reuse:'Silver paper makes easy badges over grey T-shirts you already own.',list:[['Grey or silver tops for 3',0,0,'','Use matching tones, not necessarily matching shirts.'],['Soft foam and three headbands',5,13,'','Skip wire and keep the foam flexible.'],['Silver or green paper for three badges',2,5,'','Use spare wrapping paper.'],['Cosmetic face paint (optional), 1 set',3,8,'makeup','Makeup is not needed for the look.']],steps:[['Choose a shared palette','Each person wears a grey, silver or green top. Pick one badge shape and sketch it on scrap paper first.','8–15 min'],['Make six foam antennae','Cut six short rounded foam strips. Leave a wide tab at each base to wrap around the headbands and tape underneath.','15–25 min'],['Build and attach the badges','Trace three badges onto silver paper, write different crew roles on them, and tape to card for stiffness. Clip or tape them to the tops.','12–20 min'],['Check comfort','Make sure the soft antennae don’t block the next person’s view or pull on hair. Add skin-safe face paint only if desired and tolerated.','5–10 min']]}
+};
+
+const names={mummy:'Paper Mummy',werewolf:'Woodland Werewolf',alien:'Alien Crew'};
+const cleanTaglines={
+ 'ghost-sheet':'A pale shoulder drape with a bold felt face.',scarecrow:'A flannel base with a few taped patches and short raffia tufts.',robot:'Two foil-covered panels with bottle-cap controls.',vampire:'Dark clothes, a red scarf and a homemade medallion.',witch:'A handmade cone hat and a scarf you already own.',mummy:'Short paper strips over a pale outfit, face uncovered.',werewolf:'Soft ears, shaggy cuffs and a worn hoodie.',ghostbusters:'Two foam-trimmed cardboard packs with matching badges.',skeleton:'Hand-cut bones over a plain black outfit.',pumpkin:'Three orange outfits with different pumpkin faces.',zombie:'An old overshirt, rough patches and neon makeup.',alien:'Soft foam antennae and silver crew badges for three.'};
+for(const c of COSTUMES){if(names[c.id])c.name=names[c.id];c.tagline=cleanTaglines[c.id];}
+const presets=[
+ {name:'Last-minute solo',description:'Simple layers and supplies you’re likely to have.',id:'quick',occasion:'party',budget:'low',group:'solo',scary:2,icon:'M13 2 4 14h7l-1 8 10-12h-8z'},
+ {name:'Work or campus',description:'Looks you can wear at a desk or on the commute.',id:'campus',occasion:'work',budget:'low',group:'solo',scary:2,icon:'M4 7h16v13H4zM8 7V4h8v3m-12 5h16m-10 0v2h4v-2'},
+ {name:'Matching outfits',description:'A shared template for outfits that read as a set.',id:'crew',occasion:'party',budget:'medium',group:'group',scary:2,icon:'M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2m18 0v-2a4 4 0 0 0-3-4m-4-7a4 4 0 1 1-8 0 4 4 0 1 1 8 0m3-4a4 4 0 0 1 0 8'}];
+const euro=([low,high])=>low===high?`€${low}`:`€${low}–${high}`;
+const duration=([low,high])=>`${low}–${high} min`;
+const ranges=(list)=>list.reduce(([a,b],[x,y])=>[a+x,b+y],[0,0]);
+const total=(c,owned=checkedValues())=>ranges(guide[c.id].list.filter(r=>!r[3]||!owned.includes(r[3])).map(r=>[r[1],r[2]]));
+const workTime=c=>ranges(guide[c.id].steps.map(step=>step[2].match(/\d+/g).map(Number)));
+const people={solo:'1 person',pair:'2 people',group:'3 people'};
+const cap={low:20,medium:50,high:Infinity};
+const escapeTxt=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[k]);
+const occName=()=> $('occasion').selectedOptions[0].textContent;
+const currentBudget=()=> $('budget').selectedOptions[0].textContent;
+const materialCopy=()=>checkedValues().length?`${checkedValues().length} marked as on hand`:'No supplies marked';
+const guideArrow=icon('M5 12h14m-6-6 6 6-6 6','0 0 24 24');
+function presetTiles(){return `<div class="shortcut-grid">${presets.map(p=>`<button type="button" class="shortcut" data-preset="${p.id}"><span class="shortcut-mark">${icon(p.icon,'0 0 24 24')}</span><span><strong>${p.name}</strong><small>${p.description}</small></span>${guideArrow}</button>`).join('')}</div>`;}
+function libraryLink(){return `<button type="button" class="text-btn browse-btn" data-action="library">Browse all ${COSTUMES.length} patterns ${guideArrow}</button>`;}
+function landingMarkup(){return `${heroMarkup}<section class="starter"><header class="section-row"><div><h2>Quick starts</h2><p>Pick a starting point. You can still adjust the setup afterward.</p></div>${libraryLink()}</header>${presetTiles()}</section><section class="starter"><header class="section-row"><div><h2>From the pattern library</h2><p>Open a card to see supplies, costs and the full build.</p></div></header><div class="cards">${['scarecrow','robot','pumpkin'].map((id,i)=>card(COSTUMES.find(c=>c.id===id),i)).join('')}</div></section>`;}
+function renderStage(ideas){
+ if(view==='idle')return landingMarkup();
+ if(view==='library')return `<div class="view-bar"><p><strong>All ${COSTUMES.length} patterns</strong> · Explore without changing your setup.</p><button type="button" class="text-btn" data-action="planner">Back to planner</button></div><div class="cards">${ideas.map(card).join('')}</div>`;
+ if(view==='saved')return ideas.length?`<div class="view-bar"><p><strong>Your shortlist</strong> · Open any look to pick up where you left off.</p>${libraryLink()}</div><div class="cards">${ideas.map(card).join('')}</div>`:`<div class="empty">${emptyIcon}<h3>No costumes saved</h3><p>Use the bookmark on any card to keep it here. Build progress is stored on this device.</p>${libraryLink()}<button type="button" class="text-btn" data-action="planner">Back to planner</button></div><section class="starter"><header class="section-row"><div><h2>Need a place to start?</h2><p>Pick a setup and compare three looks before saving one.</p></div></header>${presetTiles()}</section>`;
+ return `<div class="view-bar"><div><strong>${escapeTxt(occName())} · ${escapeTxt($('group').selectedOptions[0].textContent)} · ${escapeTxt(currentBudget())}</strong><p>${materialCopy()} · Base clothes assumed; materials are estimates.</p></div><div class="bar-actions"><button type="button" class="text-btn" data-setup>Edit setup</button>${libraryLink()}</div></div><div class="cards">${ideas.map(card).join('')}</div><section class="starter result-foot"><header class="section-row"><div><h2>Try a different brief</h2><p>Switch setups without losing anything you’ve saved.</p></div></header>${presetTiles()}</section>`;
+}
+function why(c){
+ const notes=[];
+ if(c.group!==$('group').value)notes.push(`Designed for ${people[c.group]}`);
+ if(!c.occasions.includes($('occasion').value))notes.push('Different occasion');
+ const bound=cap[$('budget').value], [low,high]=total(c);
+ if(low>=bound)notes.push('Over budget estimate');else if(high>=bound)notes.push('May exceed budget');
+ if(notes.length)return notes.join(' · ');
+ const n=guide[c.id].list.filter(r=>r[3]&&checkedValues().includes(r[3])).length;
+ return n?`${n} supply ${n===1?'line':'lines'} covered`:'Fits the occasion, group and budget';
+}
+function card(c,i){
+ const [wash,tint,shape]=art[c.id], fav=favs.has(c.id), rank=String(i+1).padStart(2,'0');
+ return `<article class="idea" data-costume="${c.id}" data-best="${view==='ideas'&&i===0}" style="--wash:${wash};--tint:${tint};--i:${i}"><div class="thumb" aria-hidden="true">${view==='ideas'?`<span class="rank">${rank}</span>`:''}${icon(shape)}</div><div class="idea-body"><div class="idea-top"><div><h3>${c.name}</h3><p class="tagline">${c.tagline}</p></div><div class="card-actions"><button type="button" class="icon-btn" data-fav="${c.id}" aria-label="Save ${c.name}" aria-pressed="${fav}" title="${fav?'Remove from favourites':'Save to favourites'}">${bookmark}</button><button type="button" class="icon-btn card-more" aria-label="More actions for ${c.name}" aria-haspopup="menu" aria-expanded="false" aria-controls="contextSheet" title="More actions">${icon('M5 12h.1M12 12h.1M19 12h.1','0 0 24 24').replace('1.7','3')}</button></div></div><ul class="facts"><li>${duration(workTime(c))}</li><li>${euro(total(c))} est.</li><li>${c.difficulty}</li><li>${people[c.group]}</li></ul><p class="card-note">${view==='ideas'?why(c):guide[c.id].hook}</p><button type="button" class="open-guide" data-guide="${c.id}" aria-haspopup="dialog" aria-label="Open build guide for ${c.name}">Open build guide ${guideArrow}</button></div></article>`;
 }
 
-function saveFavs(){ localStorage.setItem("costumeLabFavourites", JSON.stringify([...favs])); updateLabels(); }
-function downloadChecklist(id){
-  const c = COSTUMES.find(x=>x.id===id);
-  if(!c){
-    // No costume selected / unknown id: report gracefully instead of throwing
-    announce("No costume selected for the checklist. Generate or show costumes first, then press Checklist on a card.");
-    const errCard = document.createElement("div");
-    errCard.className = "card";
-    errCard.setAttribute("role", "note");
-    errCard.innerHTML = "<strong>No costume selected.</strong><p class=\"sub\">Pick a costume from the results and press its Checklist button.</p>";
-    const firstNote = results.querySelector('[role="note"]');
-    if(firstNote) firstNote.remove();
-    results.prepend(errCard);
-    return;
-  }
-  try {
-    const text = `Costume checklist: ${c.name}\n${c.tagline}\n\nMaterials: ${c.needs.join(", ")||"none"}\nTime: ~${c.timeMins} min · Difficulty: ${c.difficulty} · Spooky: ${c.scary}/5\n\nSteps:\n${c.steps.map((s,i)=>`${i+1}. ${s}`).join("\n")}\n\nBuilt with Kiro · Kiroween Costume Lab\n`;
-    const blob = new Blob([text], {type:"text/plain"});
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = c.id + "-checklist.txt"; a.click();
-    URL.revokeObjectURL(a.href);
-    announce("Checklist for " + c.name + " downloaded.");
-  } catch(err){
-    announce("Could not download the checklist: " + err.message);
-  }
+const guideModal=document.createElement('dialog');
+guideModal.className='build-dialog';guideModal.setAttribute('aria-labelledby','guideTitle');
+$('desktopWindow').append(guideModal);
+let checkState={};try{const data=JSON.parse(localStorage.getItem('costumeLabBuildProgress')||'{}');if(data&&typeof data==='object'&&!Array.isArray(data))checkState=data;}catch{}
+let guideCurrent=null,guideAnimation=null,guideClosing=false,guideOrigin=null,guideFallback=null,guideProxy=null;
+const guideVisible=()=>guideModal.open;
+function renderGuide(c){
+ const g=guide[c.id], [wash,tint,shape]=art[c.id], supplied=checkedValues(), completed=Array.isArray(checkState[c.id])?checkState[c.id]:[];
+ return `<div class="guide-interior" style="--pattern-bg:${wash};--pattern-ink:${tint}"><header class="guide-top"><span class="guide-label">Build guide</span><div class="guide-top-actions"><button type="button" class="guide-jump" data-jump-steps>Jump to steps</button><button type="button" class="guide-close" data-close-guide aria-label="Close build guide" autofocus>${icon('M6 6l12 12M18 6 6 18','0 0 24 24')}</button></div></header><div class="guide-scroll"><div class="guide-intro"><div class="guide-illustration">${icon(shape)}</div><div><h2 id="guideTitle">${c.name}</h2><p>${g.hook}</p><ul class="guide-metrics"><li><span>Active time</span><strong>${duration(workTime(c))}</strong></li><li><span>Materials</span><strong>${euro(total(c))} est.</strong></li><li><span>Build for</span><strong>${people[c.group]}</strong></li><li><span>Scary level</span><strong>${c.scary}/5</strong></li></ul></div></div><div class="guide-columns"><section class="guide-materials"><h3>What you’ll need</h3><p class="guide-copy">${g.reuse}</p><ul class="supply-list">${g.list.map(([name,low,high,key,note])=>`<li><div><strong>${name}</strong><span>${note}</span></div><b>${key&&supplied.includes(key)?'On hand':high?euro([low,high]):'Reuse'}</b></li>`).join('')}</ul><p class="estimate-note">Estimated consumables for the full look, including any listed options. Base clothes, tools, delivery and shopping time aren’t included. Allow extra time for drying or patch tests where needed.</p></section><section class="guide-steps" tabindex="-1" aria-labelledby="buildStepsHeading"><div class="guide-steps-head"><h3 id="buildStepsHeading">Build it, step by step</h3><span id="guideProgress" role="status">${g.steps.filter((_,i)=>completed.includes(i)).length} / ${g.steps.length} done</span></div><ol class="build-steps">${g.steps.map(([label,body,time],i)=>`<li><span class="step-number" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><div><h4>${label}</h4><span class="step-time">${time}</span><p>${body}</p><label class="step-check"><input type="checkbox" data-step="${i}" ${completed.includes(i)?'checked':''} aria-label="Done: ${label}"><span class="check-control" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span> Done</label></div></li>`).join('')}</ol></section></div></div></div>`;
 }
+const guideDuration=440;
+const guideEase='cubic-bezier(.22,.76,.26,1)';
+function cardOrigin(article){
+ const r=article?.getBoundingClientRect();if(!r)return null;
+ const area=workspace.getBoundingClientRect(), pad=10;
+ const left=Math.max(r.left,area.left,pad), top=Math.max(r.top,area.top,pad,Math.min(innerHeight,document.querySelector('.titlebar').getBoundingClientRect().bottom));
+ const right=Math.min(r.right,area.right,innerWidth-pad),bottom=Math.min(r.bottom,area.bottom,innerHeight-pad);
+ if(right-left<42||bottom-top<38)return null;
+ return {left,top,width:right-left,height:bottom-top,full:Math.abs(right-left-r.width)<2&&Math.abs(bottom-top-r.height)<2};
+}
+function guideTransform(from,to){
+ const x=from.left+from.width/2-to.left-to.width/2,y=from.top+from.height/2-to.top-to.height/2;
+ return `translate3d(${x}px,${y}px,0) scale(${from.width/to.width},${from.height/to.height})`;
+}
+function guideOpen(id,article,focus){
+ if(guideVisible())return;const c=COSTUMES.find(item=>item.id===id);if(!c)return;
+ closePopup({instant:true});
+ const from=cardOrigin(article);guideOrigin=article;guideFallback=focus;guideCurrent=c;guideClosing=false;
+ guideModal.innerHTML=renderGuide(c);
+ if(!motion.matches&&from?.full&&guideModal.animate){
+  const copy=article.cloneNode(true),shell=document.createElement('div');shell.className='guide-proxy-shell';shell.setAttribute('aria-hidden','true');shell.inert=true;copy.classList.add('guide-proxy');shell.append(copy);guideModal.append(shell);guideProxy=shell;
+ }
+ guideModal.showModal();document.documentElement.classList.add('guide-open');
+ guideModal.querySelector('[data-close-guide]').focus({preventScroll:true});
+ if(!motion.matches&&guideModal.animate){
+  const target=guideModal.getBoundingClientRect(), face=guideModal.firstElementChild;
+  if(guideProxy){const copy=guideProxy.firstElementChild;Object.assign(copy.style,{width:`${from.width}px`,height:`${from.height}px`,transform:`scale(${target.width/from.width},${target.height/from.height})`,display:getComputedStyle(article).display,gridTemplateColumns:getComputedStyle(article).gridTemplateColumns});
+   guideProxy.animate([{opacity:1,transform:'perspective(1000px) rotateY(0deg)'},{opacity:0,transform:'perspective(1000px) rotateY(-16deg)'}],{duration:200,easing:guideEase,fill:'forwards'});
+  }
+  const a=guideAnimation=guideModal.animate([
+   {transform:from?guideTransform(from,target):'scale(.975)',opacity:guideProxy?1:.4,borderRadius:'12px'},
+   {transform:'translate3d(0px,0px,0px) scale(1,1)',opacity:1,borderRadius:'17px'}
+  ],{duration:guideDuration,easing:guideEase,fill:'both'});
+  face.animate([{opacity:0,transform:'perspective(1300px) rotateY(11deg) scale(.985)'},{opacity:1,transform:'perspective(1300px) rotateY(0deg) scale(1)'}],{duration:270,delay:guideProxy?105:25,easing:guideEase,fill:'backwards'});
+  a.finished.then(()=>{if(guideAnimation===a){a.cancel();guideAnimation=null;guideProxy?.remove();guideProxy=null;}}).catch(()=>{});
+ }
+}
+function finishGuide(){guideAnimation?.cancel();guideAnimation=null;guideProxy?.remove();guideProxy=null;
+ guideModal.close();guideModal.classList.remove('closing');document.documentElement.classList.remove('guide-open');guideModal.replaceChildren();
+ const target=guideFallback?.isConnected?guideFallback:title;target.focus({preventScroll:true});guideClosing=false;guideCurrent=null;guideOrigin=null;guideFallback=null;
+}
+function guideClose(){
+ if(!guideVisible()||guideClosing)return;
+ if(motion.matches||guideAnimation||!guideModal.animate){finishGuide();return;}
+ guideClosing=true;guideModal.classList.add('closing');
+ const to=cardOrigin(guideOrigin),r=guideModal.getBoundingClientRect();
+ const transform=to?guideTransform(to,r):'scale(.975)';
+ const a=guideAnimation=guideModal.animate([{transform:'none',opacity:1},{transform,opacity:0}],{duration:250,easing:'cubic-bezier(.42,.05,.45,1)',fill:'both'});a.finished.then(()=>{if(guideAnimation===a)finishGuide();}).catch(()=>{});
+}
+guideModal.addEventListener('cancel',e=>{e.preventDefault();guideClose();});
+let backdropDown=false;
+guideModal.addEventListener('pointerdown',e=>{backdropDown=e.target===guideModal;});
+guideModal.addEventListener('click',e=>{if(e.target.closest('[data-jump-steps]')){const steps=guideModal.querySelector('.guide-steps');steps.focus({preventScroll:true});steps.scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'});return;}if(e.target.closest('[data-close-guide]')||(e.target===guideModal&&backdropDown))guideClose();backdropDown=false;});
+guideModal.addEventListener('change',e=>{const el=e.target.closest('[data-step]');if(!el||!guideCurrent)return;const boxes=[...guideModal.querySelectorAll('[data-step]')],done=boxes.filter(x=>x.checked).map(x=>Number(x.dataset.step));checkState[guideCurrent.id]=done;try{localStorage.setItem('costumeLabBuildProgress',JSON.stringify(checkState));}catch{}$('guideProgress').textContent=`${done.length} / ${boxes.length} done`;});
+motion.addEventListener('change',()=>{if(motion.matches){scaryMotion?.cancel();scaryLeaving=false;$('scaryLabel').textContent=SCARY_LABELS[scary.value];}if(motion.matches&&guideAnimation){if(guideClosing)finishGuide();else{guideAnimation.cancel();guideAnimation=null;guideProxy?.remove();guideProxy=null;guideModal.firstElementChild?.getAnimations().forEach(a=>a.cancel());}}});
 
-form.addEventListener("submit", e=>{
-  e.preventDefault();
-  const occasionSel = document.getElementById("occasion");
-  const occasionErr = document.getElementById("occasionError");
-  if(!occasionSel.value){
-    occasionErr.textContent = "Please choose an occasion before generating.";
-    occasionSel.setAttribute("aria-invalid", "true");
-    occasionSel.focus();
-    announce("Form error: please choose an occasion.");
-    return;
-  }
-  occasionErr.textContent = "";
-  occasionSel.removeAttribute("aria-invalid");
-  results.setAttribute("aria-busy", "true");
-  const list = generate();
-  const occasionTxt = occasionSel.options[occasionSel.selectedIndex].text;
-  resultsTitle.textContent = list.length + " costume idea" + (list.length===1?"":"s") + " for " + occasionTxt + ", scariness " + document.getElementById("scary").value + " of 5";
-  results.innerHTML = "";
-  results.appendChild(resultsTitle);
-  results.insertAdjacentHTML("beforeend", list.map(cardHtml).join(""));
-  results.setAttribute("aria-busy", "false");
-  resultsTitle.focus();
-  announce("Generated " + list.length + " costume ideas. " + (list.length ? "First idea: " + list[0].name + "." : "No ideas matched."));
-});
-results.addEventListener("click", e=>{
-  const bFav = e.target.closest("[data-fav]"); const bList = e.target.closest("[data-list]");
-  if(bFav){
-    const id=bFav.dataset.fav; const wasFav = favs.has(id);
-    wasFav?favs.delete(id):favs.add(id); saveFavs();
-    const costume = COSTUMES.find(x=>x.id===id);
-    const name = costume ? costume.name : id;
-    // refresh the card so the star and button label stay in sync, keeping focus on the Save button
-    const card = bFav.closest(".card");
-    if(card && costume){
-      card.outerHTML = cardHtml(costume);
-      const newBtn = results.querySelector('[data-fav="'+id+'"]');
-      if(newBtn) newBtn.focus();
-    }
-    announce(wasFav ? name + " removed from favourites." : name + " saved to favourites.");
-  }
-  if(bList) downloadChecklist(bList.dataset.list);
-});
-document.getElementById("showFavs").addEventListener("click", ()=>{
-  const favList = COSTUMES.filter(c=>favs.has(c.id));
-  resultsTitle.textContent = favList.length ? favList.length + " saved favourite" + (favList.length===1?"":"s") : "No favourites yet";
-  results.innerHTML = "";
-  results.appendChild(resultsTitle);
-  results.insertAdjacentHTML("beforeend", favList.length
-    ? `<div class="card"><strong>${favList.length} saved favourite(s)</strong></div>` + favList.map(cardHtml).join("")
-    : `<div class="card" role="note"><strong>No favourites yet.</strong><p class="sub">Save a costume first — press Save on any idea card. Then your favourites stay in this browser, even after reload.</p></div>`);
-  resultsTitle.focus();
-  announce(favList.length ? favList.length + " saved favourites shown." : "No favourites saved yet.");
-});
-updateLabels();
-resultsTitle.textContent = "Your three ideas will appear here. Fill the form and press Generate.";
+configureChoices();
+restore();
 </script>
 </body>
 </html>
